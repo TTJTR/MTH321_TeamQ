@@ -1,0 +1,16 @@
+artifact,rows_or_files,max_abs_numeric_delta,check
+results/core_errors.csv,20,4.526601316001688e-12,CSV tolerance
+results/core_exact_shift.csv,8,0.0,CSV tolerance
+results/core_profiles.csv,400,3.3306690738754696e-16,CSV tolerance
+results/core_pulse_history.csv,20200,0.0,CSV tolerance
+results/core_stability.csv,606,0.0,CSV tolerance
+results/extensions_errors.csv,16,0.0,CSV tolerance
+results/extensions_profiles.csv,1280,0.0,CSV tolerance
+results/separated_refinement.csv,20,0.0,CSV tolerance
+tables/core_final.tex,1,,text match
+tables/meno.tex,1,,text match
+input/meno_joint_report_extract.csv,1,,archived input byte match
+input/meno_pdebench_summary.csv,1,,archived input byte match
+input/meno_rollout_mass_report_extract.csv,1,,archived input byte match
+figures/*.png,9,,generated format and filename
+figures/*.pdf,9,,generated format and filename
