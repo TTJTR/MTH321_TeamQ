@@ -1,0 +1,101 @@
+\section{Core: constant-speed periodic advection}
+
+Consider \(u_t+a u_x=0\) on \([0,1)\) with periodic data \(u(x,0)=u_0(x)\). Along the characteristic \(x=x_0+at\), the value of \(u\) is constant. The reference is therefore \(u_0((x-at)\bmod1)\). To match the implementation, we integrate this shifted profile on the cells centred at \(x_j=jh\), where \(h=1/N\). The cell centred at zero wraps around the boundary. The smooth test uses \(u_0(x)=\exp[-10(1-\cos(2\pi(x-0.2)))]\) and 12-point Gauss--Legendre integration per cell. The pulse is the periodic indicator of \([0.12,0.43)\). Its cell averages are computed by exact overlap, with the half-open interval fixing the pointwise convention.
+
+\subsection{Update formulas and implementation}
+
+Write \(\nu=a\Delta t/h\). The positive-speed upwind update uses forward Euler and the backward spatial difference. The negative-speed update instead takes its neighbour from the right. For Lax--Wendroff, the time Taylor expansion gives \(u(t+\Delta t)=u-a\Delta t\,u_x+\tfrac12a^2\Delta t^2u_{xx}+O(\Delta t^3)\). Centred differences for both derivatives give
+\begin{align*}
+U_j^{n+1} &= U_j^n-|\nu|(U_j^n-U_{j-\operatorname{sgn}(\nu)}^n)
+    &&\text{(upwind)},\\
+U_j^{n+1} &= U_j^n-\tfrac{\nu}{2}(U_{j+1}^n-U_{j-1}^n)
+ +\tfrac{\nu^2}{2}(U_{j+1}^n-2U_j^n+U_{j-1}^n)
+    &&\text{(Lax--Wendroff)}.
+\end{align*}
+
+\textbf{Algorithm.} Initialise the cell averages. At every step, use periodic indices to construct both neighbours from the current array. Apply the selected formula to the whole array and replace the old state. Evaluate the shifted reference on the same cells at the output time. Record the mass, errors and wave-shape diagnostics. Summing either update over the periodic grid cancels the increments, giving discrete mass conservation in exact arithmetic.
+
+\subsection{Fourier stability and exact-shift check}
+
+For the periodic Fourier mode \(e^{ij\theta}\), take \(a>0\) and \(C=|\nu|\). Inserting the mode into the two updates yields
+\begin{align*}
+G_{\rm up}&=1-C+C e^{-i\theta},
+& |G_{\rm up}|^2&=1-4C(1-C)\sin^2(\theta/2),\\
+G_{\rm LW}&=1-C^2(1-\cos\theta)-i C\sin\theta,
+& |G_{\rm LW}|^2&=1-4C^2(1-C^2)\sin^4(\theta/2).
+\end{align*}
+For \(a<0\) the factors are conjugated. The condition \(|G|\le 1\) for all modes gives \(C\le 1\). The exact phase per step is \(-\nu\theta\). The modulus and the phase of \(G\) measure dissipation and dispersion, respectively.
+
+We propagate mode \(k=48\) on \(N=128\) cells for 100 full steps and compare its measured amplitude with \(|G|^n\). The mode decays at \(C=0.5\), is unchanged in amplitude at \(C=1\), and grows at \(C=1.05\). For either sign of \(a\), \(C=1\) gives a one-cell shift per full step. Both profiles meet the shift identity to \(10^{-12}\) over 25 full steps. When the last step is shortened to hit a requested time, its Courant number is set from its actual length and the one-cell identity no longer applies to that step.
+
+\subsection{Accuracy and separate space--time refinement}
+
+The main test uses \(a=1\), \(C=0.5\) and \(T=0.25\) on \(N=100,200,400,800,1600\); each run reaches the same \(T\) using full steps. For the cell-average error \(e\), we record \(E_1=h\sum_j|e_j|\), \(E_2=(h\sum_j e_j^2)^{1/2}\) and \(E_\infty=\max_j|e_j|\). We also record mass \(h\sum_jU_j\), periodic total variation \(\sum_j|U_{j+1}-U_j|\), the range difference \(\operatorname{ptp}(U)-\operatorname{ptp}(u_{\rm ref})\), and the first-harmonic displacement \(-\arg(\widehat U_1/\widehat u_{{\rm ref},1})/(2\pi)\) modulo one period. The pulse transition width is the physical length \(h\) times the number of cells with \(0.1<U_j<0.9\) near each expected front. With Lax--Wendroff this is a threshold-based width diagnostic and oscillatory values are assessed separately.
+
+The final two grids give smooth \(L^2\) orders of \(0.97\) (upwind) and \(2.00\) (Lax--Wendroff). On the pulse, the corresponding \(L^1\) orders are \(0.47\) and \(0.57\). At the finest grid the \(L^\infty\) errors near the pulse remain substantial. Upwind leaves a wider transition and the Lax--Wendroff profile shows overshoot and undershoot. At the falling front, upwind's transition spans 37 cells on \(N=1600\) but only \(0.0231\) of the physical domain.
+
+\begin{table}[htbp]
+\centering
+\caption{Core errors at \(N=1600\), \(C=0.5\), \(T=0.25\). The observed \(L^1\) order uses the last two grids.}
+\input{tables/core_final}
+\end{table}
+
+We also isolate the two discretisation contributions on mode \(k=3\). Let \(\lambda_h\) be the generator obtained by taking the small-\(\Delta t\) limit of the actual update at fixed \(h\). For upwind it is \(a(e^{-i\theta}-1)/h\), and for Lax--Wendroff it is \(-ia\sin\theta/h\). The spatial test compares \(e^{T\lambda_h}\) with the exact Fourier phase. The temporal test fixes \(N=128\), halves \(\Delta t\) and compares \(G^{T/\Delta t}\) with \(e^{T\lambda_h}\). The spatial orders approach one and two. The temporal comparison for Lax--Wendroff tends towards first order at fixed \(h\) because the stencil for \(u_{xx}\) differs from squaring the centred first derivative. The leading term in \(\log(G)/\Delta t-\lambda_h\) is \(-a^2(1-\cos\theta)^2\Delta t/(2h^2)\). This term is small on a resolved mode; the coupled refinement with \(\Delta t\propto h\) still gives second order for smooth data.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig01_core_profiles}
+\caption{Numerical and exact cell averages at \(N=100\), \(C=0.5\), \(T=0.25\); (c) magnifies the falling front.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/fig02_core_refinement}
+\caption{Coupled grid refinement. Pulse transition width is measured near the exact falling-front position.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/fig03_stability_and_separation}
+\caption{Fourier verification and separated refinement. Lines in (a)--(b) show theoretical amplitudes, and markers show measured amplitudes. The decaying upwind mode eventually reaches the roundoff floor. Panels (c)--(d) show the magnitude of the complex mode error.}
+\end{figure}
+
+\clearpage
+\section{Deep and Open extensions}
+
+Both extensions use periodic cell averages with \(u_0(x)=1+0.5\sin(2\pi x)\). For \textbf{Deep}, solve \(u_t+\partial_x(a(x)u)=0\) with \(a(x)=1+0.5\sin(2\pi x)\). The face flux is \(F_{j+1/2}=a(x_{j+1/2})U_j\) because all speeds are positive. Forward Euler updates \(U_j^{n+1}=U_j^n-(\Delta t/h)(F_{j+1/2}-F_{j-1/2})\), with \(\Delta t\max_j a(x_{j+1/2})/h\le0.5\). For the reference, let \(\tau(x)=\int_0^x ds/a(s)\) and extend it onto the unwrapped periodic line. Each cell edge at time \(t\) has footpoint \(\tau^{-1}(\tau(x)-t)\). Integration of the initial profile between the two footpoints gives the final cell mass. The characteristic map is checked at 32,768 and 65,536 intervals.
+
+For \textbf{Open}, solve \(u_t+\partial_x f(u)=0\) with \(f(u)=u+u^2/2\). The baseline updates the same flux-difference formula using the exact scalar Godunov flux: minimise \(f\) over \([U_L,U_R]\) when \(U_L\le U_R\), and maximise it over \([U_R,U_L]\) otherwise. The reference uses the same flux with minmod reconstruction and SSP-RK2 on fine grids. Both select each time step using \(0.4h/\max|1+u|\), truncated at a requested output time. The reference uses mesh ratios \(8\) and \(16\) relative to each tested grid and conservatively averages the fine cells onto each coarse cell.
+
+The Open initial waveform first forms a shock at \(t_s=1/\pi\). In the frame travelling at speed \(2\), the perturbation about its mean is odd about \(x=0.5\). The shock remains at this symmetry location in that frame, so its position at \(t=0.45\) is \(x=0.4\) after periodic wrapping. We locate the downward jump by the face with the largest cell-to-cell drop and measure its shortest periodic distance to \(x=0.4\).
+
+At \(N=640\), Deep has \(L^1=1.29\times10^{-2}\) at \(t=0.5\), with a characteristic-map refinement difference of \(7.16\times10^{-8}\). Open has \(L^1=4.93\times10^{-3}\) at \(t=0.45\), with a fine-grid refinement difference of \(5.10\times10^{-6}\) and a baseline shock-location error of \(7.81\times10^{-4}\). Both baseline mass drifts are below \(10^{-11}\) in these tests. The size of the reference changes under refinement is an empirical check on these cases.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig04_extensions}
+\caption{Conservative baselines for variable-speed transport and nonlinear wave steepening. Profiles use \(N=320\). The Open panel is after shock formation.}
+\end{figure}
+
+\section{MENO and external benchmark}
+
+The periodic adaptation of MENO encodes the initial and velocity fields in Fourier moments. Its 65 Fourier tokens pass through six global Transformer blocks, which inject spectral information into a six-layer local decoder. Conditioning on \(a(x)\), the nonlinear coefficient, and query time allows a single model per seed to predict the three problems. The synthetic joint experiment used 3,000 training trajectories and a common split for all three seeds. Each model trained for 500 epochs, with checkpoint selection by validation error.
+
+On smooth initial data at \(t=1\), the joint model gives \(0.64\%\), \(0.95\%\) and \(3.21\%\) mean relative \(L^2\) error for Core, Deep and Open, respectively. In the same evaluation the Core finite-difference baselines give \(3.42\%\) for upwind and \(0.20\%\) for Lax--Wendroff. For Deep the conservative upwind error is \(5.09\%\), and for Open the Godunov error rounds to \(3.21\%\). The larger errors for high-frequency and square-pulse data show the limits of training on smooth profiles. A small rollout test on three fixed smooth trajectories per problem gives Deep \(76.05\%\) mean error at \(t=2\), which motivates checking errors at each step.
+
+A separate run trained the same network architecture on the public PDEBench 1D Advection simulation benchmark at \(a=0.4\), using the 256-point Parquet mirror and 21 snapshots at intervals of 0.1. The 10,000 independent trajectories were assigned once to 8,000 training, 1,000 validation and 1,000 test trajectories. All three seeds trained for 100 epochs and were evaluated on the common held-out set. The final and time-averaged errors are in the table below. This experiment measures generalisation to unseen initial conditions at the fixed propagation speed.
+
+\begin{table}[htbp]
+\centering
+\caption{Mean \(\pm\) sample standard deviation across three training seeds. The PDEBench time average excludes the initial snapshot.}
+\input{tables/meno}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth]{figures/fig05_meno}
+\caption{Relative \(L^2\) errors under the joint and PDEBench evaluation protocols. Bars display seed means and error bars show sample standard deviations across seeds.}
+\end{figure}
+
+\paragraph{Reproduction and checks.}
+Run \texttt{python -B run\_all.py} from the \texttt{algorithm\_section} folder to regenerate the CSVs, tables and figures. The code checks conservation, shifts, Fourier amplitudes, orders and reference sensitivity. The explicit schemes require no iterative solver tolerance. Figure 5 uses the joint results at midterm-report precision and the PDEBench aggregate from Slurm job 3255757.
+
+\paragraph{Sources.}
+Course problem pack, Topic 3 and the accompanying \emph{Periodic Advection Equation --- Theoretical Foundation}. S. Xu, W. Zhang, J. Hu and P. Jin, \emph{MENO: Memory-Efficient Neural Operator}, \href{https://arxiv.org/abs/2609.27739}{arXiv:2609.27739}. M. Takamoto et al., \emph{PDEBench Datasets}, \href{https://doi.org/10.18419/DARUS-2986}{DOI 10.18419/DARUS-2986}.

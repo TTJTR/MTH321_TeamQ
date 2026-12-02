@@ -1,0 +1,30 @@
+{
+  "name": "hpc_demo_three_problems_three_seeds",
+  "model": {
+    "modes": 8, "global_width": 64, "local_width": 64,
+    "layers": 3, "heads": 4, "feedforward": 128,
+    "local_frequencies": 8, "dropout": 0.0,
+    "gradient_injection": true, "enforce_initial": true
+  },
+  "data": {
+    "seed": 3212026, "problems": ["core", "deep", "open"],
+    "grid": 128, "time_count": 11, "time_max": 1.0,
+    "train_per_problem": 32, "val_per_problem": 8,
+    "test_per_problem": 8, "challenge_per_problem": 4,
+    "smooth_modes": [1, 4], "highfreq_modes": [6, 10],
+    "speed_range": [0.5, 1.5], "alpha_range": [0.1, 0.6],
+    "beta_range": [0.5, 1.0], "reference_factor": 4,
+    "reference_map_grid": 8192, "reference_cfl": 0.4,
+    "reference_tolerance": 0.01, "workers": 2
+  },
+  "training": {
+    "seeds": [17, 42, 2026], "epochs": 10, "batch_size": 16,
+    "queries": 128, "learning_rate": 0.0003, "weight_decay": 0.0001,
+    "warmup_epochs": 1, "grad_clip": 1.0, "precision": "fp32",
+    "validate_every": 2, "checkpoint_every": 2, "mass_weight": 0.0
+  },
+  "evaluation": {
+    "batch_size": 16, "decode_chunk_size": 128, "save_examples": 1,
+    "rollout_steps": 10, "rollout_dt": 0.1, "rollout_cases_per_problem": 1
+  }
+}

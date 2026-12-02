@@ -1,0 +1,30 @@
+{
+  "name": "joint_periodic_transport",
+  "model": {
+    "modes": 32, "global_width": 256, "local_width": 256,
+    "layers": 6, "heads": 8, "feedforward": 1024,
+    "local_frequencies": 16, "dropout": 0.0,
+    "gradient_injection": true, "enforce_initial": true
+  },
+  "data": {
+    "seed": 3212026, "problems": ["core", "deep", "open"],
+    "grid": 512, "time_count": 21, "time_max": 1.0,
+    "train_per_problem": 1000, "val_per_problem": 100,
+    "test_per_problem": 200, "challenge_per_problem": 40,
+    "smooth_modes": [2, 8], "highfreq_modes": [12, 24],
+    "speed_range": [0.5, 1.5], "alpha_range": [0.1, 0.6],
+    "beta_range": [0.5, 1.0], "reference_factor": 4,
+    "reference_map_grid": 32768, "reference_cfl": 0.4, "workers": 4
+  },
+  "training": {
+    "seeds": [17, 42, 2026], "epochs": 500, "batch_size": 32,
+    "queries": 256, "learning_rate": 0.0003, "weight_decay": 0.0001,
+    "warmup_epochs": 10, "grad_clip": 1.0, "precision": "bf16",
+    "validate_every": 10, "checkpoint_every": 10,
+    "mass_weight": 0.0
+  },
+  "evaluation": {
+    "batch_size": 16, "decode_chunk_size": 512, "save_examples": 3,
+    "rollout_steps": 20, "rollout_dt": 0.1, "rollout_cases_per_problem": 3
+  }
+}

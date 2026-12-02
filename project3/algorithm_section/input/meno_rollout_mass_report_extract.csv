@@ -1,0 +1,4 @@
+group,metric,mean,std,seed_count
+rollout/core/final,mass_abs,0.00785,0.00248,3
+rollout/deep/final,mass_abs,0.35845,0.05063,3
+rollout/open/final,mass_abs,0.00833,0.00615,3

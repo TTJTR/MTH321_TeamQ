@@ -1,0 +1,13 @@
+group,metric,mean,std,seed_count
+test/core/final,relative_L2,0.0064,0.0006,3
+test/deep/final,relative_L2,0.0095,0.0001,3
+test/open/final,relative_L2,0.0321,0.0018,3
+test_highfreq/core/final,relative_L2,0.1117,0.0023,3
+test_highfreq/deep/final,relative_L2,0.1067,0.0014,3
+test_highfreq/open/final,relative_L2,0.0644,0.0020,3
+test_square/core/final,relative_L2,0.9910,0.0142,3
+test_square/deep/final,relative_L2,0.8842,0.0794,3
+test_square/open/final,relative_L2,1.0826,0.0869,3
+rollout/core/final,relative_L2,0.0620,0.0193,3
+rollout/deep/final,relative_L2,0.7605,0.1136,3
+rollout/open/final,relative_L2,0.1065,0.0087,3

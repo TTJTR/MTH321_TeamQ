@@ -4,6 +4,7 @@ Numerical analysis coursework, reports and reproducible experiments.
 
 | Project | Report | Documentation |
 |---|---|---|
+| Project 3: periodic advection | [Algorithm report](project3/algorithm_section/Algorithm.pdf) | [Project 3 README](project3/README.md) |
 | Project 2: variable diffusion and material interfaces | [Team Q report](project2/report/MTH321_Project2_TeamQ_Report.pdf) | [Project 2 README](project2/README.md) |
 | Project 1: polar-factor gradient flow | [Current report source and files](Project1/report_v3/README.md) | [Project 1 README](Project1/README.md) |
 

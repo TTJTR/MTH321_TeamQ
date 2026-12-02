@@ -1,0 +1,194 @@
+"""Single-GPU multi-seed joint training, resumable at saved epoch boundaries."""
+from __future__ import annotations
+
+from contextlib import nullcontext
+import csv
+import json
+import math
+from pathlib import Path
+import platform
+import random
+import time
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
+
+from .data import TrajectoryDataset, load_manifest
+from .evaluate import evaluate_model, validation_loss
+from .experiment import fingerprint, write_json
+from .model import ModelConfig, PeriodicMENO
+
+
+def seed_everything(seed: int):
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
+
+def capture_rng(generator: torch.Generator) -> dict:
+    return {"python": random.getstate(), "numpy": np.random.get_state(),
+            "torch": torch.get_rng_state(), "loader": generator.get_state(),
+            "cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else []}
+
+
+def restore_rng(saved: dict, generator: torch.Generator):
+    random.setstate(saved["python"])
+    np.random.set_state(saved["numpy"])
+    torch.set_rng_state(saved["torch"].cpu())
+    generator.set_state(saved["loader"].cpu())
+    if torch.cuda.is_available() and saved["cuda"]:
+        if len(saved["cuda"]) != torch.cuda.device_count():
+            raise ValueError("Resume requires the same visible GPU count for CUDA RNG restoration")
+        torch.cuda.set_rng_state_all([state.cpu() for state in saved["cuda"]])
+
+
+def atomic_save(path: Path, value: dict):
+    temporary = path.with_suffix(".tmp")
+    torch.save(value, temporary)
+    temporary.replace(path)
+
+
+def make_scheduler(optimizer, settings: dict):
+    warmup, total = settings["warmup_epochs"], settings["epochs"]
+    def multiplier(epoch):
+        if epoch < warmup:
+            return (epoch+1)/warmup
+        return max(0.01, 0.5*(1+math.cos(math.pi*(epoch-warmup)/max(total-warmup, 1))))
+    return torch.optim.lr_scheduler.LambdaLR(optimizer, multiplier)
+
+
+def train_seed(config: dict, data_root: Path, run_root: Path, seed: int,
+               device: torch.device, *, resume: bool = True, plot: bool = True) -> dict:
+    manifest = load_manifest(config, data_root, verify_hashes=False)
+    settings = config["training"]
+    if device.type == "cpu" and settings["precision"] != "fp32":
+        raise ValueError("CPU training requires precision=fp32; formal config is intended for GPU")
+    if device.type == "cuda" and settings["precision"] == "bf16" and not torch.cuda.is_bf16_supported():
+        raise ValueError("GPU does not support bf16; select fp16 or fp32 in config")
+    destination = run_root/f"seed_{seed}"
+    destination.mkdir(parents=True, exist_ok=True)
+    digest = fingerprint(config)
+    saved_config = destination/"config.json"
+    if saved_config.exists() and fingerprint(json.loads(saved_config.read_text())) != digest:
+        raise ValueError("Existing run configuration differs; use a new run directory")
+    if not resume and (destination/"last.pt").exists():
+        raise FileExistsError("Run already exists; select another output directory")
+    completed = destination/"runtime.json"
+    metrics_path = destination/"evaluation"/"metrics.json"
+    if resume and completed.exists() and metrics_path.exists():
+        status = json.loads(completed.read_text())
+        if status.get("status") == "complete":
+            report = json.loads(metrics_path.read_text())
+            if (report.get("config_fingerprint") != digest
+                    or report.get("data_fingerprint") != manifest["data_fingerprint"]
+                    or report.get("seed") != seed):
+                raise ValueError("Completed run metadata mismatch")
+            print(f"Seed {seed} already complete; reusing saved metrics", flush=True)
+            return report
+    write_json(saved_config, config)
+    seed_everything(seed)
+    generator = torch.Generator().manual_seed(seed)
+    dataset = TrajectoryDataset(data_root, "train", training=True)
+    validation = TrajectoryDataset(data_root, "val")
+    # num_workers=0 keeps random time selection reproducible after epoch resume.
+    loader = DataLoader(dataset, batch_size=settings["batch_size"], shuffle=True,
+                        generator=generator, num_workers=0, pin_memory=device.type == "cuda")
+    model = PeriodicMENO(ModelConfig(**config["model"])).to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"])
+    scheduler = make_scheduler(optimizer, settings)
+    scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda" and settings["precision"] == "fp16")
+    epoch_start, best = 0, float("inf")
+    history = []
+    last_path = destination/"last.pt"
+    if resume and last_path.exists():
+        # Only load trusted checkpoints generated by this project.
+        saved = torch.load(last_path, map_location="cpu", weights_only=False)
+        if saved["config_fingerprint"] != digest or saved["data_fingerprint"] != manifest["data_fingerprint"] or saved["seed"] != seed:
+            raise ValueError("Resume checkpoint configuration/data/seed mismatch")
+        model.load_state_dict(saved["model"], strict=True)
+        optimizer.load_state_dict(saved["optimizer"])
+        scheduler.load_state_dict(saved["scheduler"])
+        scaler.load_state_dict(saved["scaler"])
+        epoch_start, best, history = saved["epoch"], saved["best_validation"], saved["history"]
+        restore_rng(saved["rng"], generator)
+        print(f"Resumed seed {seed} after epoch {epoch_start}", flush=True)
+    runtime = {"seed": seed, "python": platform.python_version(), "torch": str(torch.__version__),
+               "device": str(device), "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+               "parameters": model.parameter_count(), "tokens": model.config.tokens,
+               "precision": settings["precision"], "joint_problems": config["data"]["problems"],
+               "data_fingerprint": manifest["data_fingerprint"], "config_fingerprint": digest,
+               "resume_from_epoch": epoch_start}
+    write_json(destination/"runtime.json", runtime)
+    if device.type == "cuda":
+        torch.cuda.reset_peak_memory_stats(device)
+    n = config["data"]["grid"]
+    x = torch.arange(n, device=device).float()/n
+    mass_weight = float(settings.get("mass_weight", 0.))
+    if mass_weight and settings["queries"] != n:
+        raise ValueError("mass_weight requires a complete spatial grid, not sampled queries")
+    for epoch in range(epoch_start, settings["epochs"]):
+        model.train()
+        start = time.perf_counter()
+        total, count = 0., 0
+        for batch in loader:
+            initial, velocity, beta, t, target = (batch[key].to(device, non_blocking=True)
+                                                 for key in ("initial", "velocity", "beta", "time", "target"))
+            indices = (torch.randperm(n, device=device)[:settings["queries"]]
+                       if settings["queries"] < n else torch.arange(n, device=device))
+            optimizer.zero_grad(set_to_none=True)
+            context = (torch.autocast("cuda", dtype=torch.bfloat16 if settings["precision"] == "bf16" else torch.float16)
+                       if device.type == "cuda" and settings["precision"] != "fp32" else nullcontext())
+            with context:
+                prediction = model(initial, x[indices], velocity=velocity, beta=beta, time=t)[..., 0]
+                truth = target[:, indices]
+                loss = ((prediction.float()-truth).square().mean(1)/truth.square().mean(1).clamp_min(1e-8)).mean()
+                if mass_weight:
+                    loss = loss + mass_weight*(prediction.float().mean(1)-initial.mean(1)).square().mean()
+            if not bool(torch.isfinite(loss)):
+                raise FloatingPointError(f"Nonfinite loss at seed={seed}, epoch={epoch+1}")
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
+            # FP16 GradScaler handles overflow by skipping the update and
+            # reducing its scale. Do not abort before it can perform that step.
+            torch.nn.utils.clip_grad_norm_(model.parameters(), settings["grad_clip"],
+                                          error_if_nonfinite=not scaler.is_enabled())
+            scaler.step(optimizer)
+            scaler.update()
+            total += float(loss.detach())*len(initial)
+            count += len(initial)
+        scheduler.step()
+        validate = (epoch+1) % settings["validate_every"] == 0 or epoch+1 == settings["epochs"]
+        val = validation_loss(model, validation, config, device) if validate else None
+        if val is not None and not math.isfinite(val):
+            raise FloatingPointError("Nonfinite validation loss")
+        improved = val is not None and val < best
+        if improved:
+            best = val
+        entry = {"epoch": epoch+1, "train_relative_mse": total/max(count, 1), "validation_relative_mse": val,
+                 "learning_rate": optimizer.param_groups[0]["lr"], "seconds": time.perf_counter()-start}
+        history.append(entry)
+        print(f"seed={seed} epoch={epoch+1}/{settings['epochs']} train={entry['train_relative_mse']:.6g} val={val}", flush=True)
+        if improved or (epoch+1) % settings["checkpoint_every"] == 0 or epoch+1 == settings["epochs"]:
+            state = {"format_version": 1, "seed": seed, "epoch": epoch+1,
+                     "config_fingerprint": digest, "data_fingerprint": manifest["data_fingerprint"],
+                     "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+                     "scheduler": scheduler.state_dict(), "scaler": scaler.state_dict(),
+                     "rng": capture_rng(generator), "best_validation": best, "history": history}
+            atomic_save(last_path, state)
+            if improved:
+                atomic_save(destination/"best.pt", state)
+            write_json(destination/"history.json", history)
+    best_state = torch.load(destination/"best.pt", map_location="cpu", weights_only=False)
+    model.load_state_dict(best_state["model"], strict=True)
+    report = evaluate_model(model, config, data_root, destination/"evaluation", device, plot=plot)
+    report.update(seed=seed, config_fingerprint=digest, data_fingerprint=manifest["data_fingerprint"],
+                  selected_epoch=best_state["epoch"], selection="minimum validation relative MSE; test not used for selection")
+    write_json(destination/"evaluation"/"metrics.json", report)
+    runtime["status"] = "complete"
+    if device.type == "cuda":
+        runtime["peak_allocated_MiB"] = torch.cuda.max_memory_allocated(device)/2**20
+    write_json(destination/"runtime.json", runtime)
+    return report

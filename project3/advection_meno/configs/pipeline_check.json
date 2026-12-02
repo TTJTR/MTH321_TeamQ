@@ -1,0 +1,26 @@
+{
+  "name": "pipeline_check_not_a_scientific_experiment",
+  "model": {
+    "modes": 4, "global_width": 32, "local_width": 32,
+    "layers": 2, "heads": 4, "feedforward": 64,
+    "local_frequencies": 4, "dropout": 0.0,
+    "gradient_injection": true, "enforce_initial": true
+  },
+  "data": {
+    "seed": 20261119, "problems": ["core", "deep", "open"],
+    "grid": 32, "time_count": 3, "time_max": 0.1,
+    "train_per_problem": 2, "val_per_problem": 1,
+    "test_per_problem": 1, "challenge_per_problem": 1,
+    "smooth_modes": [1, 2], "highfreq_modes": [3, 5],
+    "speed_range": [0.5, 1.5], "alpha_range": [0.1, 0.4],
+    "beta_range": [0.5, 1.0], "reference_factor": 4,
+    "reference_map_grid": 1024, "reference_cfl": 0.4, "reference_tolerance": 0.03, "workers": 1
+  },
+  "training": {
+    "seeds": [17, 42, 2026], "epochs": 2, "batch_size": 2,
+    "queries": 16, "learning_rate": 0.0003, "weight_decay": 0.0001,
+    "warmup_epochs": 0, "grad_clip": 1.0, "precision": "fp32",
+    "validate_every": 1, "checkpoint_every": 1, "mass_weight": 0.0
+  },
+  "evaluation": {"batch_size": 2, "decode_chunk_size": 16, "save_examples": 1}
+}

@@ -1,0 +1,24 @@
+{
+  "name": "pdebench_1d_advection_beta04",
+  "model": {
+    "modes": 32, "global_width": 256, "local_width": 256,
+    "layers": 6, "heads": 8, "feedforward": 1024,
+    "local_frequencies": 16, "dropout": 0.0,
+    "gradient_injection": true, "enforce_initial": true
+  },
+  "data": {
+    "source": "pdebench_beta0.4",
+    "seed": 3212026, "problems": ["core"],
+    "grid": 256, "time_count": 21, "time_max": 2.0,
+    "train_per_problem": 8000, "val_per_problem": 1000, "test_per_problem": 1000
+  },
+  "training": {
+    "seeds": [17, 42, 2026], "epochs": 100, "batch_size": 64,
+    "queries": 256, "learning_rate": 0.0003, "weight_decay": 0.0001,
+    "warmup_epochs": 5, "grad_clip": 1.0, "precision": "bf16",
+    "validate_every": 5, "checkpoint_every": 5, "mass_weight": 0.0
+  },
+  "evaluation": {
+    "batch_size": 32, "decode_chunk_size": 256, "save_examples": 3
+  }
+}

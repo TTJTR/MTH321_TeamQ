@@ -1,0 +1,25 @@
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/fig06_core_diagnostics}
+\caption{Core diagnostics at \(t=0.25\) and \(C=0.5\). (a) Signed displacement of mode 1 is inferred from the phase difference relative to the exact cell averages. (b) The signed peak-to-trough change measures amplitude loss or gain. (c) The periodic total variation of the square pulse is compared with its exact value. (d) Overshoot measures the excess above the exact maximum. Source: \texttt{results/core\_errors.csv}.}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig07_pulse_history}
+\caption{Square-pulse evolution on 200 cells with \(C=0.5\). The exact pulse in (a) translates along the diagonal. The signed errors in (b) and (c) use one shared scale and show how smearing and oscillations develop near the moving fronts. The plot uses all 101 full-step snapshots. Source: \texttt{results/core\_pulse\_history.csv}.}
+\end{figure}
+
+\clearpage
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figures/fig08_reference_checks}
+\caption{Reference sensitivity and position of the Open shock. (a) Deep compares the conservative-upwind error with the change after doubling the characteristic-map resolution. (b) Open compares the first-order Godunov error with the change after doubling the fine reference resolution. (c) The periodic distance from the estimated shock face to the analytical shock position is compared with half a cell width for this particular test. Source: \texttt{results/extensions\_errors.csv}.}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.93\linewidth]{figures/fig09_meno_rollout}
+\caption{MENO rollout at \(t=2\) after 20 autoregressive steps. Each seed is evaluated on the same three fixed smooth trajectories per problem. Bars show the mean of the three seed-level averages, and error bars give their sample standard deviation. Panel (b) measures the absolute change in the predicted spatial mean from its initial value. Sources: the joint-training midterm report, sections 2.1 and 2.3.}
+\end{figure}
+\

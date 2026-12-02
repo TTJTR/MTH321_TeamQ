@@ -1,0 +1,12 @@
+{
+  "modes": 4,
+  "global_width": 32,
+  "local_width": 32,
+  "layers": 2,
+  "heads": 4,
+  "feedforward": 64,
+  "local_frequencies": 4,
+  "dropout": 0.0,
+  "gradient_injection": true,
+  "enforce_initial": true
+}

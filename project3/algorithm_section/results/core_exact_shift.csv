@@ -1,0 +1,9 @@
+profile,method,C,N,steps,Linf_shift_error
+smooth,upwind,-1,100,25,0.0
+smooth,upwind,1,100,25,0.0
+smooth,lax_wendroff,-1,100,25,1.1102230246251565e-16
+smooth,lax_wendroff,1,100,25,2.220446049250313e-16
+square,upwind,-1,100,25,0.0
+square,upwind,1,100,25,0.0
+square,lax_wendroff,-1,100,25,1.1102230246251565e-16
+square,lax_wendroff,1,100,25,2.220446049250313e-16
