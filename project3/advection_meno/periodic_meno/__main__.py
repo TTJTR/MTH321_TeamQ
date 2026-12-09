@@ -12,7 +12,7 @@ from .data import TrajectoryDataset, load_manifest, prepare_data
 from .evaluate import evaluate_baselines, evaluate_model
 from .experiment import fingerprint, load_config, write_json
 from .metrics import aggregate_seed_groups
-from .model import ModelConfig, PeriodicMENO
+from .operator_baselines import build_model
 from .train import seed_everything, train_seed
 
 
@@ -42,7 +42,7 @@ def aggregate(config, data_root, run_root):
 def structural_check(config, data_root, output, device):
     """Forward/backward on prepared data, deliberately no optimizer update."""
     seed_everything(17)
-    model = PeriodicMENO(ModelConfig(**config["model"])).to(device)
+    model = build_model(config["model"]).to(device)
     dataset = TrajectoryDataset(data_root, "train")
     initial = dataset.arrays["initial"]
     problem = dataset.arrays["problem"]
@@ -109,7 +109,7 @@ def main():
             manifest = load_manifest(config, args.data, verify_hashes=False)
             if saved["config_fingerprint"] != fingerprint(config) or saved["data_fingerprint"] != manifest["data_fingerprint"] or saved["seed"] != seed:
                 raise ValueError("Checkpoint configuration/data/seed mismatch")
-            model = PeriodicMENO(ModelConfig(**config["model"])).to(device)
+            model = build_model(config["model"]).to(device)
             model.load_state_dict(saved["model"], strict=True)
             report = evaluate_model(model, config, args.data, args.out/f"seed_{seed}"/"evaluation", device, plot=not args.no_plots)
             report.update(seed=seed, config_fingerprint=fingerprint(config),

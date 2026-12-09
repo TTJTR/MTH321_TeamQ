@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import random
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -130,7 +131,7 @@ class ReferenceTests(unittest.TestCase):
         class ToyModel(torch.nn.Module):
             def __init__(self, cfg):
                 super().__init__()
-                self.config = cfg
+                self.config = SimpleNamespace(tokens=2 * cfg["modes"] + 1)
                 self.linear = torch.nn.Linear(1, 1)
             def forward(self, initial, x, **kwargs):
                 # Ignore x for this trainer-only fixture; queries=full grid.
@@ -151,7 +152,7 @@ class ReferenceTests(unittest.TestCase):
         fake_report = lambda *args, **kwargs: {"groups": {"test/core/final": {"L1": {"mean": 1., "samples": 1}}}}
         with tempfile.TemporaryDirectory() as directory, \
              patch("periodic_meno.train.TrajectoryDataset", ToyDataset), \
-             patch("periodic_meno.train.PeriodicMENO", ToyModel), \
+             patch("periodic_meno.train.build_model", ToyModel), \
              patch("periodic_meno.train.load_manifest", return_value={"data_fingerprint": "toy"}), \
              patch("periodic_meno.train.evaluate_model", side_effect=fake_report):
             root = Path(directory)

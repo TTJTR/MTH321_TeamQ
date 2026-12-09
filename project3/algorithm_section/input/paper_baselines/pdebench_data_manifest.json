@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "data_fingerprint": "489c9cbbfd08057b54348be959baabe08c71bcb21a6c0e0113f29742e493966c",
+  "settings": {
+    "source": "pdebench_beta0.4",
+    "seed": 3212026,
+    "problems": [
+      "core"
+    ],
+    "grid": 256,
+    "time_count": 21,
+    "time_max": 2.0,
+    "train_per_problem": 8000,
+    "val_per_problem": 1000,
+    "test_per_problem": 1000
+  },
+  "source": {
+    "upstream": "https://doi.org/10.18419/DARUS-2986",
+    "mirror": "https://huggingface.co/datasets/erbacher/PDEBench-1D",
+    "subset": "Advection_Sols_beta0.4",
+    "sha256_in_order": [
+      "c1c616aa2601df950e43f45d539574792e0d7cdc9aca1c6905ddcc7f55d18226",
+      "9167ed63ff68685e1c92e3b1e1584e4ced61c503b2bb8ff094b458e75e91c3e2",
+      "bec710da2cf79eba903047b36fc121cd816e32227b1f6d7ac70e3028d43820e8",
+      "daa895e01a0f898edf0377094f04af245275e77d418a99a8611a4f5233696af1",
+      "b1b01ac8f77998dd3902493d6c655864ff9cfe6236fecd1b84d824d595f821f5"
+    ],
+    "frames": [
+      0,
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+      55,
+      60,
+      65,
+      70,
+      75,
+      80,
+      85,
+      90,
+      95,
+      100
+    ],
+    "linear_velocity": 0.4
+  },
+  "representation": "PDEBench mirror samples on a uniform periodic grid",
+  "splits": {
+    "train": {
+      "trajectories": 8000,
+      "file": "train.npz",
+      "sha256": "3e4a59c832af58c58df3deb55ae8dc4642f6a38a157af155288313792544d266",
+      "specs_sha256": "7f759e91720707fd5269342956195d1fe49313035dcde60175e8056862ad61f1"
+    },
+    "val": {
+      "trajectories": 1000,
+      "file": "val.npz",
+      "sha256": "f9632e44aeb1e103f8d6d9f96636ed5282d429b3b83976dc38319ed32de22fdb",
+      "specs_sha256": "da7432c1a13220b2243f5ca292c358c40e5f13ddeb794e66e2bd4f44e2eff243"
+    },
+    "test": {
+      "trajectories": 1000,
+      "file": "test.npz",
+      "sha256": "5161a1f58783953f458a66e40c718d9bece0eb842881a51d218f032bca7da838",
+      "specs_sha256": "6b62895372a9717af2b153f30f5105cd77e411f95e9c97d9304c6d5092910c73"
+    }
+  }
+}

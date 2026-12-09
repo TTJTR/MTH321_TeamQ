@@ -1,0 +1,132 @@
+{
+  "data_fingerprint": "489c9cbbfd08057b54348be959baabe08c71bcb21a6c0e0113f29742e493966c",
+  "methods": {
+    "fourier_shift": {
+      "test/core/time_average": {
+        "L1": {
+          "mean": 0.0006498100503018065,
+          "samples": 20000
+        },
+        "L2": {
+          "mean": 0.0012886215638239912,
+          "samples": 20000
+        },
+        "Linf": {
+          "mean": 0.00860739391130202,
+          "samples": 20000
+        },
+        "relative_L2": {
+          "mean": 0.0021529573017515704,
+          "samples": 20000
+        },
+        "mass_abs": {
+          "mean": 1.0178717207670933e-08,
+          "samples": 20000
+        },
+        "mass_relative": {
+          "mean": 2.1641215302672534e-08,
+          "samples": 20000
+        },
+        "TV": {
+          "mean": 7.634755850447812,
+          "samples": 20000
+        },
+        "TV_abs_error": {
+          "mean": 0.03531294018452842,
+          "samples": 20000
+        },
+        "overshoot": {
+          "mean": 0.0018795497957152072,
+          "samples": 20000
+        },
+        "undershoot": {
+          "mean": 0.001729714556787431,
+          "samples": 20000
+        },
+        "amplitude_abs_error": {
+          "mean": 0.003608897044346878,
+          "samples": 20000
+        },
+        "min": {
+          "mean": -0.8354850509635404,
+          "samples": 20000
+        },
+        "max": {
+          "mean": 0.7614634960974076,
+          "samples": 20000
+        },
+        "quadratic_entropy_excess": {
+          "mean": 4.548084639420763e-09,
+          "samples": 20000
+        },
+        "phase_abs_error": {
+          "mean": 0.0,
+          "samples": 20000
+        }
+      },
+      "test/core/final": {
+        "L1": {
+          "mean": 0.001126011921849764,
+          "samples": 1000
+        },
+        "L2": {
+          "mean": 0.0020492380966236185,
+          "samples": 1000
+        },
+        "Linf": {
+          "mean": 0.01224776845062438,
+          "samples": 1000
+        },
+        "relative_L2": {
+          "mean": 0.0034595157602859876,
+          "samples": 1000
+        },
+        "mass_abs": {
+          "mean": 1.0178717207881202e-08,
+          "samples": 1000
+        },
+        "mass_relative": {
+          "mean": 2.1641215325681803e-08,
+          "samples": 1000
+        },
+        "TV": {
+          "mean": 7.635245900023171,
+          "samples": 1000
+        },
+        "TV_abs_error": {
+          "mean": 0.05497146070848582,
+          "samples": 1000
+        },
+        "overshoot": {
+          "mean": 0.0028802838125525044,
+          "samples": 1000
+        },
+        "undershoot": {
+          "mean": 0.002706227556574916,
+          "samples": 1000
+        },
+        "amplitude_abs_error": {
+          "mean": 0.005586510218568936,
+          "samples": 1000
+        },
+        "min": {
+          "mean": -0.8355402569096781,
+          "samples": 1000
+        },
+        "max": {
+          "mean": 0.7614943853483346,
+          "samples": 1000
+        },
+        "quadratic_entropy_excess": {
+          "mean": 4.572317188002422e-09,
+          "samples": 1000
+        },
+        "phase_abs_error": {
+          "mean": 0.0,
+          "samples": 1000
+        }
+      }
+    }
+  },
+  "definition": "Periodic Fourier interpolant of the sampled initial field, translated by a*t."
+}

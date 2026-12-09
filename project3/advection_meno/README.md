@@ -104,7 +104,7 @@ conda run -n dl python -m periodic_meno prepare --config configs/pipeline_check.
 conda run -n dl python -m periodic_meno check --config configs/pipeline_check.json --data artifacts/pipeline_data --out artifacts/pipeline_check --device cpu
 ```
 
-`pipeline_check.json` 的极小数据仅检查接线，不能用于论文或作业结果。测试使用随机合成张量和微型线性网络检查训练器与断点恢复，并非本地 PDE 训练。CUDA、AMP 性能及正式收敛仍需在租赁 GPU 上检查。
+`pipeline_check.json` 的极小数据用于验证训练入口。测试使用随机合成张量和微型线性网络检查训练器与断点恢复。正式精度来自 RTX 3090 上的运行，见[算法报告与结果](../algorithm_section/README.md)。
 
 更多问题定义、指标解释和限制见 [EXPERIMENT_DESIGN.md](EXPERIMENT_DESIGN.md)；原始来源与改动见 [UPSTREAM.md](UPSTREAM.md)。本项目仅加载自己生成、可信的 checkpoint。
 ## PDEBench 1D Advection
@@ -140,3 +140,21 @@ python -m periodic_meno train --config configs/pdebench.json --data data/pdebenc
 
 The prepared data folder records source row IDs, frame indices and file checksums.
 Training reports per-seed test metrics and aggregate mean and sample standard deviation.
+
+## Paper baselines
+
+| Baseline | Comparison | Adaptation to this project |
+| --- | --- | --- |
+| Periodic MFE-MIONet | The joint Core/Deep/Open experiment. MFE-MIONet is a baseline in [MENO, Table 3](https://arxiv.org/html/2609.27739v1#S4.SS1). | Real Fourier moments encode the two fields. The MLP branches and the periodic space-time trunk combine by elementwise product and summation. |
+| Time-conditioned FNO-1D | PDEBench 1D Advection at speed 0.4. FNO is a baseline in [PDEBench, Table 6](https://arxiv.org/html/2210.07182v7#A5). | Four Fourier blocks, 16 complex spectral modes and width 32. The model uses the initial field and target time for the direct prediction protocol. |
+| Fourier shift | The same PDEBench test split, with no training. | Translate the periodic Fourier interpolant of the observed initial samples by $at$ and compare to the stored reference frames. |
+
+The learned baselines inherit the corresponding MENO data split, seeds, epochs, optimiser settings, validation selection and error aggregation. Both use the same initial-value output construction as Periodic MENO. Report them as periodic adaptations of the paper baselines.
+
+```bash
+python -m periodic_meno train --config configs/joint_mfe_mionet.json --data data/formal --out runs/joint_mfe_mionet --device cuda --no-plots
+python -m periodic_meno train --config configs/pdebench_fno.json --data data/pdebench_beta04 --out runs/pdebench_fno --device cuda --no-plots
+python -m periodic_meno baselines --config configs/pdebench.json --data data/pdebench_beta04 --out runs/pdebench_classic --device cpu
+```
+
+When the seeds run as separate Slurm tasks, use `aggregate` with the same configuration, data and output arguments after all three seeds finish. The runner checks their configuration and data fingerprints before combining results.

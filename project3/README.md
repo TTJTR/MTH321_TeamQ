@@ -11,6 +11,10 @@ the MENO neural operator.
   numerical checks, and nine figures.
 - [Algorithm guide](algorithm_section/README.md) maps the figures and tables to
   their source data and gives the LaTeX build commands.
+- [Paper-baseline comparison CSV](algorithm_section/results/paper_baseline_comparison.csv)
+  covers Periodic MFE-MIONet, FNO-1D, MENO and the classical Fourier shift.
+  The [archived aggregates and data manifests](algorithm_section/input/paper_baselines/)
+  include individual seed means and dataset fingerprints.
 - [Algorithm LaTeX](algorithm_section/algorithm_section.tex) and
   [appendix figures](algorithm_section/additional_figures_section.tex) can be
   included in the team report.
@@ -27,13 +31,14 @@ From this directory in the course environment:
 conda activate dl
 python -m pip install -e ./advection_meno
 python -B algorithm_section/run_all.py
+python -B algorithm_section/paper_baseline_tables.py
 python -B -m unittest discover -s advection_meno/tests -v
 ```
 
 The numerical experiments run on CPU. The driver regenerates CSV tables and all
 nine figures. The MENO figures read archived aggregates for the synthetic
 joint experiment and PDEBench. To download the public benchmark mirror and
-rerun training on a GPU, use the commands in the model instructions.
+rerun the four learned models on a GPU, use the commands in the algorithm guide.
 
 AI assistance was used for code, verification, plotting and drafting the
 algorithm section. The experiment sources and definitions are in the linked

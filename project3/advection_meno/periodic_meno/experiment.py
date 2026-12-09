@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from .model import ModelConfig
+from .operator_baselines import read_model_config
 
 PROBLEMS = ("core", "deep", "open")
 PDEBENCH_SOURCE = "pdebench_beta0.4"
@@ -20,7 +21,7 @@ def load_config(path: str | Path) -> dict:
     config = json.loads(path.read_text(encoding="utf-8"))
     if set(config) != {"name", "model", "data", "training", "evaluation"}:
         raise ValueError("configuration must have name/model/data/training/evaluation")
-    model = ModelConfig(**config["model"])
+    model = read_model_config(config["model"])
     data, train, evaluation = (config[k] for k in ("data", "training", "evaluation"))
     if not data["problems"] or any(p not in PROBLEMS for p in data["problems"]):
         raise ValueError("data.problems must be a nonempty subset of core/deep/open")
@@ -29,7 +30,8 @@ def load_config(path: str | Path) -> dict:
     for key in ("grid", "time_count", "train_per_problem", "val_per_problem", "test_per_problem"):
         if type(data[key]) is not int or data[key] < 1:
             raise ValueError(f"data.{key} must be a positive integer")
-    if data["grid"] < model.tokens or data["time_count"] < 2:
+    min_grid = model.tokens if isinstance(model, ModelConfig) else model.min_grid
+    if data["grid"] < min_grid or data["time_count"] < 2:
         raise ValueError("grid must resolve model modes and time_count must be >=2")
     if not 0 < data["time_max"]:
         raise ValueError("time_max must be positive")

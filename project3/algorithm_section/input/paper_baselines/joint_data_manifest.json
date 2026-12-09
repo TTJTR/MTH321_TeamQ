@@ -1,0 +1,89 @@
+{
+  "format_version": 1,
+  "data_fingerprint": "b07ca54ddb2e0164db0e9fa74c901499122e15b65ee5036ab6c83df4e4fa2dbf",
+  "settings": {
+    "seed": 3212026,
+    "problems": [
+      "core",
+      "deep",
+      "open"
+    ],
+    "grid": 512,
+    "time_count": 21,
+    "time_max": 1.0,
+    "train_per_problem": 1000,
+    "val_per_problem": 100,
+    "test_per_problem": 200,
+    "challenge_per_problem": 40,
+    "smooth_modes": [
+      2,
+      8
+    ],
+    "highfreq_modes": [
+      12,
+      24
+    ],
+    "speed_range": [
+      0.5,
+      1.5
+    ],
+    "alpha_range": [
+      0.1,
+      0.6
+    ],
+    "beta_range": [
+      0.5,
+      1.0
+    ],
+    "reference_factor": 4,
+    "reference_map_grid": 32768,
+    "reference_cfl": 0.4,
+    "workers": 4
+  },
+  "representation": "cell averages centred at j/N on periodic [0,1)",
+  "reference_checks": {
+    "status": "PASS",
+    "canonical_burgers_shock_time": 0.3183098861837907,
+    "open_postshock_refinement_L1": 6.679692030439458e-05,
+    "deep_map_refinement_Linf": 2.0575408044010146e-07,
+    "core_analytic_cell_average_Linf": 7.105427357601002e-14,
+    "open_challenge_refinement_L1": {
+      "highfreq": 0.0025786771669134684,
+      "square": 0.00037224672674315606
+    },
+    "tolerance": 0.005,
+    "note": "Representative reference check, not a bound for every trajectory."
+  },
+  "splits": {
+    "train": {
+      "trajectories": 3000,
+      "file": "train.npz",
+      "sha256": "f5e61607e28e95b349b88e4c972127a147f6349faf569c89cd776182ca7b494b",
+      "specs_sha256": "7938f721a69f4ebb079cb697fe0fc4289c0448829882568c3789f0a7c539863a"
+    },
+    "val": {
+      "trajectories": 300,
+      "file": "val.npz",
+      "sha256": "0642bf7e5237c25a0efb81be291d983507b7d662c47411805afcaca256284c4b",
+      "specs_sha256": "03d261ec5f413bc2dd918d35815262588ef1549748d207303513ba279e08f71c"
+    },
+    "test": {
+      "trajectories": 600,
+      "file": "test.npz",
+      "sha256": "a04557c0919f9e8208c0411493a6e2b22c5fa77e050dee85d346a4ae81822c1b",
+      "specs_sha256": "a9911167fceeca51863ac2be9c3d2cddff9b32699cb0371dcb3101794a463332"
+    },
+    "test_highfreq": {
+      "trajectories": 120,
+      "file": "test_highfreq.npz",
+      "sha256": "0f79e0d021e5fdb93701df27a050abf94f385f43feb10b8a813885a3d2d5092e",
+      "specs_sha256": "05faef82df73851a3d5a65724faaaf77fee76db9027a0f09b362862351c485d7"
+    },
+    "test_square": {
+      "trajectories": 120,
+      "file": "test_square.npz",
+      "sha256": "dc820aeab419b3637c6e46a33764cf4e9595728a072979d7ef64206b66578767",
+      "specs_sha256": "52789885b2ddb77f681b6f3c79491f9773916885f3bbb5017c06663159aa673b"
+    }
+  }
+}

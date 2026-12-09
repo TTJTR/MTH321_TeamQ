@@ -94,8 +94,19 @@ A separate run trained the same network architecture on the public PDEBench 1D A
 \caption{Relative \(L^2\) errors under the joint and PDEBench evaluation protocols. Bars display seed means and error bars show sample standard deviations across seeds.}
 \end{figure}
 
+\clearpage
+\subsection{Comparison with paper baselines}
+
+The MENO paper compares with MFE-MIONet on its cross-geometry Poisson benchmark, reporting relative errors of \(2.07\%\) for MENO and \(6.49\%\) for MFE-MIONet. On its single-geometry Poisson benchmark it reports \(0.669\%\) for MENO and \(0.683\%\) for PCNO. These results refer to the geometries and data splits of the corresponding source experiments. On the \(a=0.4\) advection subset, the PDEBench paper reports nRMSE of \(0.010\) for FNO and \(0.23\) for U-Net under its own evaluation protocol. See \href{https://arxiv.org/html/2609.27739v1#S4.SS1}{MENO Tables 3--4} and \href{https://arxiv.org/html/2210.07182v7\#A5}{PDEBench Table 6}.
+
+For a comparison on our PDEBench test split, we apply the exact translation of the periodic Fourier interpolant of the sampled initial field. Each wavenumber \(k\) is multiplied by \(\exp(-2\pi i k a t)\), and the resulting field is compared with the stored simulation frames at the same spatial samples and times as MENO. This deterministic baseline uses the known speed and requires no training.
+
+Our periodic Fourier-encoded MFE-MIONet and time-conditioned FNO-1D use the same inputs, data splits, seed IDs, checkpoint selection and relative \(L^2\) aggregation as their corresponding MENO runs. MENO yields lower errors on all three smooth joint test sets. In the challenge tests, MFE-MIONet gives a lower final error on the Deep square pulse (\(62.57\%\) versus \(88.42\%\)) and the Open rollout (\(8.84\%\) versus \(10.65\%\)). On PDEBench the two learned models have similar final mean errors. The Fourier shift gives the lowest error at the final time and over the full set of positive times.
+
+\input{tables/paper_baselines}
+
 \paragraph{Reproduction and checks.}
-Run \texttt{python -B run\_all.py} from the \texttt{algorithm\_section} folder to regenerate the CSVs, tables and figures. The code checks conservation, shifts, Fourier amplitudes, orders and reference sensitivity. The explicit schemes require no iterative solver tolerance. Figure 5 uses the joint results at midterm-report precision and the PDEBench aggregate from Slurm job 3255757.
+Run \texttt{python -B run\_all.py} from the \texttt{algorithm\_section} folder to regenerate the numerical evidence and figures. The code checks conservation, shifts, Fourier amplitudes, orders and reference sensitivity. The explicit schemes require no iterative solver tolerance. Figure 5 uses the joint results at midterm-report precision and the PDEBench aggregate from Slurm job 3255757. Run \texttt{python -B paper\_baseline\_tables.py} to reproduce the paper-baseline tables and CSV from the archived aggregates.
 
 \paragraph{Sources.}
 Course problem pack, Topic 3 and the accompanying \emph{Periodic Advection Equation --- Theoretical Foundation}. S. Xu, W. Zhang, J. Hu and P. Jin, \emph{MENO: Memory-Efficient Neural Operator}, \href{https://arxiv.org/abs/2609.27739}{arXiv:2609.27739}. M. Takamoto et al., \emph{PDEBench Datasets}, \href{https://doi.org/10.18419/DARUS-2986}{DOI 10.18419/DARUS-2986}.

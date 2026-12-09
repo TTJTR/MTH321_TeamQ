@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\caption{Relative \(L^2\) error (\%) at \(t=1\) on 200 smooth test trajectories per problem. Mean and sample standard deviation across three seeds.}
+\begin{tabular}{lrr}
+\toprule
+Problem & Periodic MENO & Periodic MFE-MIONet \\
+\midrule
+Core & \(0.64\pm0.06\) & \(11.96\pm0.06\) \\
+Deep & \(0.95\pm0.01\) & \(9.92\pm0.10\) \\
+Open & \(3.21\pm0.18\) & \(8.78\pm0.17\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Relative \(L^2\) error (\%) on the same 1,000 PDEBench test trajectories. Learned models give the mean and sample standard deviation across three seeds.}
+\begin{tabular}{lrr}
+\toprule
+Method & Final at \(t=2\) & Mean over 20 positive times \\
+\midrule
+Periodic MENO & \(5.07\pm0.38\) & \(5.44\pm0.14\) \\
+FNO-1D & \(5.19\pm0.86\) & \(6.16\pm1.03\) \\
+Fourier shift & 0.346 & 0.215 \\
+\bottomrule
+\end{tabular}
+\end{table}

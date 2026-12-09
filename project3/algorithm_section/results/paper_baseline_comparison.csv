@@ -1,0 +1,31 @@
+experiment,group,method,relative_L2_mean_pct,seed_sd_pp,seed_count
+joint,test/core/final,Periodic MENO,0.6396503605644237,0.0640217109192844,3
+joint,test/core/final,Periodic MFE-MIONet,11.957656424053901,0.05569485077385811,3
+joint,test/deep/final,Periodic MENO,0.9507671089370359,0.01336655346981254,3
+joint,test/deep/final,Periodic MFE-MIONet,9.916056608796444,0.10123552890665621,3
+joint,test/open/final,Periodic MENO,3.213963489038469,0.17980196468057222,3
+joint,test/open/final,Periodic MFE-MIONet,8.781825375429273,0.1676074415310808,3
+joint,test_highfreq/core/final,Periodic MENO,11.165324983831411,0.2256758120546367,3
+joint,test_highfreq/core/final,Periodic MFE-MIONet,13.58285066123772,0.16733676940327188,3
+joint,test_highfreq/deep/final,Periodic MENO,10.66985811222631,0.13833848098069707,3
+joint,test_highfreq/deep/final,Periodic MFE-MIONet,13.059939252922051,0.14407297923984816,3
+joint,test_highfreq/open/final,Periodic MENO,6.442794922122032,0.1983650477660253,3
+joint,test_highfreq/open/final,Periodic MFE-MIONet,10.306966130477639,0.19928782528578864,3
+joint,test_square/core/final,Periodic MENO,99.09564589890961,1.4153639094860788,3
+joint,test_square/core/final,Periodic MFE-MIONet,101.14943572909212,1.3913368167648115,3
+joint,test_square/deep/final,Periodic MENO,88.42451824146632,7.943976153215535,3
+joint,test_square/deep/final,Periodic MFE-MIONet,62.57303189589781,1.611371818794035,3
+joint,test_square/open/final,Periodic MENO,108.26189315550646,8.691989024583236,3
+joint,test_square/open/final,Periodic MFE-MIONet,142.920387870101,1.0490329374656224,3
+joint,rollout/core/final,Periodic MENO,6.202510373064093,1.930902996844664,3
+joint,rollout/core/final,Periodic MFE-MIONet,15.521047280593562,0.9597137254630166,3
+joint,rollout/deep/final,Periodic MENO,76.05083217590392,11.3638792562318,3
+joint,rollout/deep/final,Periodic MFE-MIONet,381.7690720924878,4.005982466605624,3
+joint,rollout/open/final,Periodic MENO,10.64706791571166,0.8675032014965485,3
+joint,rollout/open/final,Periodic MFE-MIONet,8.844435694325716,0.5737501544283601,3
+pdebench,test/core/final,Periodic MENO,5.0717307921529695,0.37849814773440393,3
+pdebench,test/core/time_average,Periodic MENO,5.436789009606252,0.14258181678209803,3
+pdebench,test/core/final,FNO-1D,5.192590877400467,0.8576555606766414,3
+pdebench,test/core/time_average,FNO-1D,6.157591133230877,1.0301311411200795,3
+pdebench,test/core/final,Fourier shift,0.3459515760285988,,
+pdebench,test/core/time_average,Fourier shift,0.21529573017515705,,

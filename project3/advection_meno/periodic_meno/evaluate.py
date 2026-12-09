@@ -164,16 +164,36 @@ def evaluate_rollout(model, config, data_root, destination, device, *, plot=True
 
 
 def evaluate_baselines(config: dict, data_root: Path, destination: Path) -> dict:
-    """Required numerical references, computed once and shared by all seeds."""
-    if config["data"].get("source") == PDEBENCH_SOURCE:
-        raise ValueError("The baselines command requires the synthetic experiment's analytic initial conditions")
+    """Deterministic numerical baselines, evaluated on the identical test split."""
     destination.mkdir(parents=True, exist_ok=True)
     report_path = destination/"metrics.json"
+    data_fingerprint = json.loads((data_root/"manifest.json").read_text())["data_fingerprint"]
     if report_path.exists():
         saved = json.loads(report_path.read_text(encoding="utf-8"))
-        if saved.get("data_fingerprint") != json.loads((data_root/"manifest.json").read_text())["data_fingerprint"]:
+        if saved.get("data_fingerprint") != data_fingerprint:
             raise ValueError("Baseline data fingerprint mismatch")
         return saved
+    if config["data"].get("source") == PDEBENCH_SOURCE:
+        arrays = {key: value.numpy() for key, value in TrajectoryDataset(data_root, "test").arrays.items()}
+        initial, speed, times = arrays["initial"], arrays["velocity"], arrays["times"]
+        if not np.all(speed == speed[:, :1]) or np.any(arrays["beta"] != 0):
+            raise ValueError("Fourier shift requires constant-speed linear advection")
+        n = initial.shape[-1]
+        modes = np.fft.rfftfreq(n, d=1/n)
+        rows = []
+        for index, field in enumerate(initial):
+            phase = np.exp(-2j * np.pi * float(speed[index, 0]) * times[:, None] * modes)
+            prediction = np.fft.irfft(np.fft.rfft(field) * phase, n=n, axis=-1)
+            for ti, p in enumerate(prediction):
+                values = metrics(p, arrays["targets"][index, ti], field, core=True)
+                rows.append({"split": "test", "problem": "core", "trajectory": index,
+                             "time_index": ti, "time": float(times[ti]), **values})
+        write_rows(destination/"fourier_shift.csv", rows)
+        result = {"data_fingerprint": data_fingerprint,
+                  "methods": {"fourier_shift": summarize_rows(rows, len(times)-1)},
+                  "definition": "Periodic Fourier interpolant of the sampled initial field, translated by a*t."}
+        write_json(report_path, result)
+        return result
     all_rows = {}
     for split in ("test", "test_highfreq", "test_square"):
         dataset = TrajectoryDataset(data_root, split)
@@ -196,7 +216,7 @@ def evaluate_baselines(config: dict, data_root: Path, destination: Path) -> dict
                         values.pop("quadratic_entropy_excess")
                     rows.append({"split": split, "problem": problem, "trajectory": index,
                                  "time_index": ti, "time": float(arrays["times"][ti]), **values})
-    result = {"data_fingerprint": json.loads((data_root/"manifest.json").read_text())["data_fingerprint"], "methods": {},
+    result = {"data_fingerprint": data_fingerprint, "methods": {},
               "core_stability": core_stability_diagnostics()}
     for method, rows in all_rows.items():
         write_rows(destination/f"{method}.csv", rows)

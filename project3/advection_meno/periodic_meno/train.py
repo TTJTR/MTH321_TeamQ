@@ -17,7 +17,7 @@ from torch.utils.data import DataLoader
 from .data import TrajectoryDataset, load_manifest
 from .evaluate import evaluate_model, validation_loss
 from .experiment import fingerprint, write_json
-from .model import ModelConfig, PeriodicMENO
+from .operator_baselines import build_model
 
 
 def seed_everything(seed: int):
@@ -96,7 +96,7 @@ def train_seed(config: dict, data_root: Path, run_root: Path, seed: int,
     # num_workers=0 keeps random time selection reproducible after epoch resume.
     loader = DataLoader(dataset, batch_size=settings["batch_size"], shuffle=True,
                         generator=generator, num_workers=0, pin_memory=device.type == "cuda")
-    model = PeriodicMENO(ModelConfig(**config["model"])).to(device)
+    model = build_model(config["model"]).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=settings["learning_rate"], weight_decay=settings["weight_decay"])
     scheduler = make_scheduler(optimizer, settings)
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda" and settings["precision"] == "fp16")
@@ -118,6 +118,7 @@ def train_seed(config: dict, data_root: Path, run_root: Path, seed: int,
     runtime = {"seed": seed, "python": platform.python_version(), "torch": str(torch.__version__),
                "device": str(device), "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
                "parameters": model.parameter_count(), "tokens": model.config.tokens,
+               "architecture": config["model"].get("architecture", "meno"),
                "precision": settings["precision"], "joint_problems": config["data"]["problems"],
                "data_fingerprint": manifest["data_fingerprint"], "config_fingerprint": digest,
                "resume_from_epoch": epoch_start}
