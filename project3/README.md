@@ -5,6 +5,20 @@ constant-speed periodic advection (Core), variable-speed conservative transport
 (Deep), nonlinear scalar transport (Open), and a one-dimensional adaptation of
 the MENO neural operator.
 
+## Method and individual contribution
+
+- [Method, appendices and individual contribution](report/MTH321_Project3_Method.pdf)
+  is the current 24-page method packet. Appendix C is Meichen Ding's individual
+  contribution statement.
+- [Method LaTeX source](report/MTH321_Project3_Method.tex) and the
+  [requirements audit](report/METHOD_REQUIREMENTS_AUDIT.md).
+- [Standalone individual contribution statement](ics/MeichendingICS.pdf)
+  ([LaTeX source](ics/MeichendingICS.tex)).
+
+This method packet is not the assembled team report: Results, Interpretation,
+the team AI claim log, Conclusion and the other four ICSs still belong to the
+surrounding report.
+
 ## Report and evidence
 
 - [Algorithm report](algorithm_section/Algorithm.pdf) includes the derivations,
