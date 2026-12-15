@@ -1,0 +1,45 @@
+\subsection{Driving question and physical interpretation}
+Periodic advection provides a controlled test of a time-dependent numerical scheme: for a constant velocity the exact solution is just a translated waveform. The boundary neither introduces nor removes mass, so numerical damping, displacement, oscillation or conservation errors can be measured without ambiguity due to inflow data. The driving question is whether the first-order upwind scheme or the second-order Lax--Wendroff scheme delivers a reliable approximation at a given accuracy and computational cost, and how its behaviour changes when the initial data lose smoothness. We also ask whether conservative flux-based methods remain reliable when the velocity varies or the flux becomes nonlinear, and whether a learned operator generalises beyond its training distribution. These questions correspond to the Core, Deep and Open components of the repository \cite{teamq2026}.
+
+\subsection{IBVP and nondimensionalisation}
+Let $\Torus=\R/\mathbb{Z}$ represent the periodic unit interval. The unified scalar conservation law is
+\begin{equation}
+ u_t+\partial_x\left(a(x)u+\frac{\beta}{2}u^2\right)=0,\qquad
+ (x,t)\in[0,1)\times(0,T],\qquad u(x,0)=u_0(x),\quad
+ u(x+1,t)=u(x,t).
+ \label{eq:pde}
+\end{equation}
+The experiments are nondimensional: $x$ is measured in periods, time and velocity are expressed in the corresponding common reference units, and $u$ is a nondimensional scalar density. In particular, $a=1$ traverses one period per unit time. The numerical tests assume a time-independent velocity; Deep requires $a(x)>0$ and Open uses the convex nonlinear flux with $\beta>0$. There are no sources. Smooth initial data and $a(x)$ extend periodically (including the seam); for a discontinuous pulse we use its periodic extension as bounded initial data and work with cell averages and weak solutions. No independent Dirichlet or Neumann endpoint data are imposed.
+
+\begin{table}[htbp]
+\centering
+\caption{Deterministic IBVPs used for scheme verification. All use periodic boundaries, $x\in[0,1)$, with nondimensional variables. Randomised operator learning uses the same equation family with different initial data and parameters.}
+\label{tab:ibvp}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5cm}>{\raggedright\arraybackslash}p{6.2cm}@{}}
+\toprule
+Case & Coefficients and initial data & Quantity of interest\\
+\midrule
+Core & $a=1$, $\beta=0$; smooth peak and unit square pulse & Translated cell averages, phase displacement, amplitude, mass and front width\\
+Deep & $a=1+0.5\sin(2\pi x)$, $\beta=0$; $u_0=1+0.5\sin(2\pi x)$ & Conservative density undergoing compression/expansion, mass and flux bounds\\
+Open & $a=1$, $\beta=1$; same sinusoidal $u_0$ & Entropy-admissible steepening/shock, mass, variation and shock location\\
+\bottomrule
+\end{tabular}
+\end{table}
+The Core smooth test is $u_0(x)=\exp[-10(1-\cos(2\pi(x-0.2)))]$; its non-smooth test is the periodic indicator of $[0.12,0.43)$. Negative speed is also included in the discrete full-step shift checks.
+
+For constant $a$ and $\beta=0$, the characteristic ODE $\dd x/\dd t=a$ gives $\dd u/\dd t=u_t+a u_x=0$. Therefore
+\begin{equation}
+ u(x,t)=u_0((x-at)\bmod1).
+ \label{eq:shift}
+\end{equation}
+The exact wave preserves its shape, range, periodic total variation and phase relative to the analytical shift. Periodicity and the conservative form of \eqref{eq:pde} imply for every admissible weak solution
+\begin{equation}
+ \frac{\dd}{\dd t}\int_0^1 u(x,t)\,\dd x
+ =-\left[a(x)u+\frac{\beta}{2}u^2\right]_{x=0}^{x=1}=0,
+ \label{eq:mass}
+\end{equation}
+understood as the spatially constant weak test function when shocks are present. The balance is the same for every equation family, but the other fidelity properties are not.
+
+For Deep the equation is $u_t+a(x)u_x=-a'(x)u$, not $u_t+a(x)u_x=0$. Set $q=a u$; then $q_t+a q_x=0$, so in the monotone travel-time coordinate $\tau(x)=\int_0^x a(s)^{-1}\,\dd s$ the characteristic is translated by time. Its footpoint is $X_0=\tau^{-1}(\tau(x)-t)$ on the periodically unwrapped line. The density satisfies $u(x,t)=a(X_0)u_0(X_0)/a(x)$, explaining why the peak may increase as mass enters a low-velocity region. The period of this map is $T_a=\int_0^1 a(x)^{-1}\,\dd x=2/\sqrt{3}$ for the chosen $a$.
+
+For Open, $f(u)=u+u^2/2$ is convex. While smooth, the characteristics obey $x=X_0+(1+u_0(X_0))t$. The map first loses invertibility at $t_s=-1/\min(u'_0)=1/\pi$. A weak shock satisfies the Rankine--Hugoniot speed $s=1+(u_L+u_R)/2$; the entropy solution selects compressive shocks with $u_L>u_R$ and characteristic speeds straddling $s$ \cite{leveque2002}. In the frame $y=x-2t$ the perturbation $u-1$ satisfies Burgers' equation and is odd about $y=0.5$. The resulting deterministic shock is located at $(0.5+2t)\bmod1$ after formation, hence at $x=0.4$ for $t=0.45$. Thus our chosen diagnostic is periodic shock-location distance, not pointwise smooth-solution order at the jump.

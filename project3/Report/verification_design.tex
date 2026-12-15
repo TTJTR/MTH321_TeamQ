@@ -1,0 +1,60 @@
+\subsection{Reference hierarchy and diagnostics}
+Every classical comparison uses the cell average in \eqref{eq:mean}, not the pointwise solution at the cell centre. For Core, exact translation \eqref{eq:shift} followed by quadrature (smooth) or periodic interval overlap (square) supplies the primary reference. The independent smooth checks instead integrate the Fourier representation analytically; the discontinuous check uses independently calculated overlaps. Deep integrates initial mass between backtraced cell edges, checking the travel-time map against independent RK4 integration. Open uses the restricted fine-grid MUSCL--Godunov solution; the independent verifier constructs an entropy reference by selecting the incoming characteristic branch on the symmetry half-period in the moving frame and differencing a continuous Hamilton--Jacobi primitive at cell edges. Reference refinement is an empirical error check, not a rigorous bound for arbitrary profiles.
+
+Let $V_j$ denote reference cell averages and $e_j=U_j-V_j$. On the unit interval,
+\[
+ E_1=h\sum_j |e_j|,\quad E_2=(h\sum_j e_j^2)^{1/2},\quad E_\infty=\max_j |e_j|.
+\]
+For a refinement factor $r=2$, $p=\log(E_h/E_{h/2})/\log 2$ (or the analogous expression in $\Delta t$). Alongside these fine-pair orders we fit $\log E=\alpha+p\log h$ or $\alpha+p\log\Delta t$ by ordinary least squares and report the slope's regression standard error (not a confidence interval or independent sampling uncertainty).
+
+Fidelity diagnostics are
+\[
+ M_h=h\sum_j U_j,\quad
+ \TV_h=\sum_j|U_{j+1}-U_j|,\quad A_h=\max U-\min U,
+ \quad H_h=\tfrac{h}{2}\sum_j U_j^2.
+\]
+We compare mass with its initial value, range with the contemporaneous reference, and the first Fourier phase with reference phase wherever the first harmonic is nonzero. Pulse overshoot/undershoot are departures beyond the reference range; the $0.1$--$0.9$ front width is measured in physical units rather than cells. Open shock error is the periodic distance from the largest downward jump to the expected shock position. The independent pulse width counts cells at both fronts, whereas the primary falling-front width counts only one; they must not be compared as if identical.
+
+For each learned prediction $v$ and matching target $u$, report $100\|v-u\|_2/\max(\|u\|_2,10^{-12})$ in percent (using Euclidean vector norms, as implemented in the evaluation helper). Each seed aggregates its held-out trajectories first; then the three seed means yield a mean and sample standard deviation ($\mathrm{ddof}=1$). Final-time and time-averaged positive-time errors answer different questions. Direct predictions always input the initial field; recurrent prediction feeds the latest predicted field back at intervals $0.1$. Mass drift is absolute, unnormalised change in spatial mean. No learned-model CFL guarantee is assumed.
+
+\subsection{Predeclared checks and falsifiers}
+The independent team validation record~\cite{teamqverification} defines the following numerical thresholds. All classical test/reference arrays use float64; learned data and the CPU smoke model use float32, with independently accumulated summary metrics in float64. The criteria intentionally distinguish numerical evidence that could contradict theory from diagnostics that are expected to fail (above-limit instability, discontinuity ringing).
+\begin{table}[htbp]
+\centering\small
+\caption{Independent numerical acceptance criteria and corresponding stress tests, as specified in the repository verification record.}
+\label{tab:criteria}
+\begin{tabular}{@{}p{3.0cm}p{12.4cm}@{}}
+\toprule
+Check & Acceptance / falsification criterion\\
+\midrule
+Core shift & Full-step signed $C=1$: exact periodic shift to $2\times10^{-12}$ in $L^\infty$. Fractional last step: match the hand stencil rather than claim an exact shift.\\
+Core accuracy and fidelity & Smooth fine-pair orders within $0.15$ of 1 (upwind) or 2 (Lax--Wendroff) for $L^1,L^2,L^\infty$. Pulse final $L^1$ order in $(0.3,0.85)$, $L^\infty>0.2$; upwind preserves range and does not increase TV, while Lax--Wendroff exposes ringing. Mass tolerance $10^{-12}$.\\
+CFL boundary & Nyquist mode, $N=64$, 60 full steps at $C=0.99,1,1.01$. Per-step multiplier agreement $10^{-12}$; no growth within the bound; above-limit final amplification $>2$.\\
+Separate space and time; cost & Time contamination $<10\%$ of spatial error, fine-pair orders within $0.15$ of predicted orders, both methods reach absolute $L^2\le0.008$ in a doubling search at $C=0.5$.\\
+Deep & RK4 halving change $\le5\times10^{-9}$; group-map difference $\le2\times10^{-6}$ and both $<10\%$ of baseline $L^\infty$. Nonnegative density, mass conservation, positive weighted-flux bound; $L^1$ order within $0.2$ of 1; check full travel-period recovery.\\
+Open & Six hand flux values to $10^{-14}$, initial means to $2\times10^{-12}$. Mass, range, TV, entropy bounds to $10^{-11}$; decreasing $L^1$, fine-grid Godunov $L^1<0.01$, pre-shock order in $(0.75,1.2)$. $16\times$ reference improves on $8\times$, with $8\times$ error below $5\%$ of baseline; shock estimates within $h$.\\
+MENO & Split disjointness, exact Core target discrepancy $\le10^{-7}$; independently recompute CPU held-out metrics and aggregate. Audit archived statistics separately, not as a fresh GPU test.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Refinement and comparison protocol}
+The primary coupled study fixes $T=0.25$ and $C=0.5$, refining $h$ from $1/100$ to $1/1600$ with $\Delta t=0.5h$. The independent isolated space test uses the profile $1+0.35\cos(6\pi x+0.3)$, $T=0.25$, $N=64,128,256,512$ and $C=1/64$. It separates the error of $\exp(T\lambda_h)$ relative to exact translation from the small-step integration error. For time the same profile and $T$ are used at fixed $N=64$, with 128 to 4096 steps (doubling). The reference is the exact-in-time solution of the corresponding discrete spatial generator, not a continuum solution: otherwise the spatial error floor can hide the temporal rate. The matched-accuracy search compares the first doubled grid attaining the fixed absolute $E_2\le0.008$ at $C=0.5$. Cost is measured by $N$ times the number of updates and by median integration time of seven runs after a warm-up.
+
+The original algorithm file in Section~\ref{sec:algorithm} is retained verbatim, including its figures, captions, primary results and order of presentation. For clarity the complete conditions associated with its figures are collated below. The independently designed tests and supplementary results in Section~\ref{sec:results} provide cross-checks rather than treating the two evidence sets as identical experiments.
+\begin{table}[htbp]
+\centering\small
+\caption{Experimental settings of the five original algorithm figures; the reference, step sizes, output times and plotted quantities are specified together.}
+\label{tab:figureconditions}
+\begin{tabular}{@{}lp{13.7cm}@{}}
+\toprule
+Figure & Settings and purpose\\
+\midrule
+1 & Core upwind/Lax--Wendroff: $N=100$, $h=0.01$, $\Delta t=0.005$, $T=0.25$. Compare profiles with exact shifted cell means and zoom in on the falling front.\\
+2 & Same schemes, $N=100$--1600, $\Delta t=0.5h$, $T=0.25$; $L^1,L^2,L^\infty$ error and front-width diagnostic versus exact cell means.\\
+3 & Fourier measurement: $k=48,N=128$, $\Delta t=Ch$, 100 steps, $C=0.5,1,1.05$ against $|G|^n$. Separation: $k=3,T=0.25$, $N=100$--1600 for the exact-in-time spatial generator; at $N=128$, 64--1024 steps for temporal mode error relative to that generator.\\
+4 & Deep upwind and Open Godunov, profiles at $N=320$. Deep $t=0.5$, $\Delta t\max a/h\le0.5$, characteristic cell-mean reference. Open $t=0.45$, adaptive $\Delta t=0.4h/\max|1+u|$ with endpoint clipping, restricted refined MUSCL reference. Four grids $N=80$--640, $L^1$ error and shock behaviour.\\
+5 & MENO direct-query joint tests at $N=512,t=1$, and PDEBench $N=256,t=2$, 21 sampled times ($0.1$ spacing), 20 positive-time snapshots. Relative $L^2$ against joint cell-mean targets or stored simulation frames; seed mean and sample SD. Direct prediction has no classical integration time step.\\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,55 @@
+\subsection{Supporting analytical details}
+\subsubsection{Conservative flux form and monotonicity}
+Integrating \eqref{eq:pde} over a cell and taking a forward Euler step gives
+\[
+ U_j^{n+1}=U_j^n-\frac{\Delta t}{h}\left(F_{j+1/2}^n-F_{j-1/2}^n\right).
+\]
+Summing over the periodic cells cancels all shared face fluxes, including the seam. For constant $a$, the upwind flux is $a^+U_j+a^-U_{j+1}$, with $a^+=\max(a,0)$ and $a^-=\min(a,0)$. The Lax--Wendroff flux is $a(U_j+U_{j+1})/2-a\nu(U_{j+1}-U_j)/2$. These flux differences give exactly the two Core formulas above.
+
+For $C\le1$, upwind is a convex combination of the current cell and the upwind neighbour, implying positivity and preservation of the initial range. Taking adjacent differences of the update and applying the triangle inequality yields $\TV_h(U^{n+1})\le \TV_h(U^n)$. In contrast, for $0<C<1$ one coefficient in the Lax--Wendroff update is negative; its Fourier stability does not imply monotonicity. For the periodic discrete Fourier transform, Parseval's identity converts the mode-wise bound $|G|\le1$ to a discrete $L^2$ bound for arbitrary grid data. This statement assumes a fixed constant $a$ and the stated Core stencils. It does not prove monotonicity or extend to Deep, Open or a learned map.
+
+For smooth solutions, expansion of the Core stencils at fixed $C$ leads to the leading modified equations
+\begin{align}
+ u_t+a u_x&=\frac{|a|h}{2}(1-C)u_{xx}+O(h^2) &&\text{(upwind)},\\
+ u_t+a u_x&=-\frac{a h^2}{6}(1-\nu^2)u_{xxx}+O(h^3) &&\text{(Lax--Wendroff)} .
+\end{align}
+The first correction is diffusive and the second dispersive. Neither smooth expansion gives a discontinuous-profile convergence theorem.
+
+\subsubsection{Why the isolated temporal order is not the coupled order}
+For positive speed, the Lax--Wendroff amplification has the expansion
+\[
+ G=1+\lambda_h\Delta t+\frac{a^2}{h^2}(\cos\theta-1)\Delta t^2,\qquad
+ \lambda_h=-ia\sin\theta/h.
+\]
+Using $\log(1+z)=z-z^2/2+O(z^3)$ at fixed $h$,
+\begin{align*}
+ \frac{\log G}{\Delta t}-\lambda_h
+ &=\left[\frac{a^2}{h^2}(\cos\theta-1)-\frac{\lambda_h^2}{2}\right]\Delta t+O(\Delta t^2)\\
+ &=-\frac{a^2}{2h^2}(1-\cos\theta)^2\Delta t+O(\Delta t^2).
+\end{align*}
+The fixed-$h$ temporal error is asymptotically first order, even though for a smooth resolved mode the coefficient is small. The second derivative stencil is not the square of the centred first derivative. This distinction is essential to interpreting the separated tests rather than falsely demanding second-order time convergence at fixed $h$.
+
+\subsubsection{Deep and Open discrete invariants}
+For Deep denote $a_j=a(x_{j+1/2})>0$, $\lambda=\Delta t/h$. Conservative upwind is
+\[
+ U_j^{n+1}=(1-\lambda a_j)U_j^n+\lambda a_{j-1}U_{j-1}^n .
+\]
+When $\lambda\max_j a_j\le1$ these coefficients are nonnegative, but need not sum to one. For $Q_j=a_j U_j$, the update is $Q_j^{n+1}=(1-\lambda a_j)Q_j^n+\lambda a_jQ_{j-1}^n$, which is a convex combination. Positivity, global mass and this face-weighted bound are appropriate tests; preserving the initial range of $U$ itself is not.
+
+For Open, the Godunov flux selects an extremum of convex $f$ on the Riemann interval as given above. The reference reconstructs left/right states with minmod slope $\sigma_j=\operatorname{minmod}(U_j-U_{j-1},U_{j+1}-U_j)$, where the limiter returns zero for opposite-sign arguments and the signed smaller magnitude otherwise. The face states are $U_j+\sigma_j/2$ and $U_{j+1}-\sigma_{j+1}/2$. Denote the resulting flux-difference operator by $\mathcal L_h$; SSP-RK2 advances by
+\[
+ U^{(1)}=U^n+\Delta t\mathcal L_h(U^n),\qquad
+ U^{n+1}=\frac{U^n+U^{(1)}+\Delta t\mathcal L_h(U^{(1)})}{2}.
+\]
+Each forward Euler stage is conservative. The fine grid begins at the first coarse-cell edge $-h/2$ so every coarse cell is exactly a union of fine cells even when the refinement ratio is even; restriction averages those fine cell means. The chosen Open fidelity checks test the initial range, quadratic entropy and variation alongside mass and shock position, but a single quadratic entropy diagnostic is not a proof of entropy admissibility for arbitrary data.
+
+\subsection{Supplementary learning-method specification}
+The model approximates $(u_0,a,\beta,t)\mapsto u(\cdot,t)$. The real orthonormal Fourier basis comprises the constant $1$ and the functions $\sqrt{2}\cos(2\pi kx)$ and $\sqrt{2}\sin(2\pi kx)$ for $k=1,\ldots,32$. At each input grid node the five channels $(1,u_0,a,\beta,t)$ are projected by the periodic moment $m_{kc}=N^{-1}\sum_j\phi_k(x_j)g_c(x_j)$. The 65 resulting tokens are processed by six width-256 global Transformer blocks, with spectral coefficients and their derivatives injected into six local decoder layers. The output uses
+\[
+ \widehat u_\theta(x,t)=I_hu_0(x)+t\,\big(g_\theta(x)+l_\theta(x)\big),
+\]
+where $I_h$ is the periodic linear interpolant of the initial grid data and $g_\theta,l_\theta$ are the global and local corrections. It reconstructs the initial sampled field at $t=0$ by design. The adaptation is based on MENO \cite{xu2026meno}; it is not its original geometry benchmark or a PDE-residual solver.
+
+The formal synthetic data separate complete trajectories into 1,000 training, 100 validation and 200 smooth test trajectories per problem (3,000/300/600 total); two challenge families use 40 high-frequency and 40 square-pulse trajectories per problem. On the 512-cell grid there are 21 times up to one. The Core velocity varies in $[0.5,1.5]$, Deep sinusoidal velocity amplitudes vary in $[0.1,0.6]$ with random phase, and Open $\beta$ varies in $[0.5,1]$. Smooth and high-frequency initial fields use Fourier modes 2--8 and 12--24 respectively; the square pulses vary in location and width. Initial values and targets are represented by cell means. Core targets use exact translation, Deep characteristic mass integration and Open a factor-four refined conservative reference checked on representative factor-eight runs. The Open reference sensitivity is empirical, not a rigorous trajectory-wide bound.
+
+The joint training uses seeds 17, 42 and 2026 and a shared data split (data seed 3212026), 500 epochs, batch 32 and 256 spatial queries. AdamW uses learning rate $3\times10^{-4}$ with warm-up/cosine schedule, weight decay $10^{-4}$, gradient clipping at 1 and bf16 GPU precision. Each training trajectory samples one positive time per epoch. The loss is the mean of per-sample relative MSE (mean squared error divided by target mean square with a denominator floor $10^{-8}$). The best validation checkpoint is selected independently of the test set. No PDE-residual or additional mass loss is active. The MFE-MIONet comparison adapts multi-input branches and periodic space-time trunks \cite{jin2022mionet,hu2025mfe}; the FNO comparison adapts Fourier blocks to time-conditioned prediction \cite{li2021fno,takamoto2022}. Both use the corresponding common datasets and seeds; model sizes are not matched.

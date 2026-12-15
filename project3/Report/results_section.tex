@@ -1,0 +1,111 @@
+\subsection{Convergence, stability boundary and cost}
+Table~\ref{tab:orders} summarises all-grid fitted slopes alongside the final-pair orders. For the main coupled smooth refinement, both approaches agree with the expected asymptotic rates up to pre-asymptotic upwind effects. The square-pulse rates are substantially lower, not a contradiction of smooth truncation-error analysis. The independent separated experiment logged at most $1.50\%$ time contamination in the spatial study. Its fixed-grid temporal slopes tend to one for both schemes, as visualised in Figure~\ref{fig:fits} and predicted by the generator analysis in Section~\ref{sec:algorithm}.
+\begin{table}[htbp]
+\centering
+\caption{Observed convergence orders, computed from the tracked Core $T=0.25$ coupled refinement ($N=100$--1600, $C=0.5$) and independent separated refinement ($N=64$--512, $C=1/64$ in space; $N=64$, 128--4096 steps in time). The fitted slope uses all points; SE is its regression standard error. References and norms are defined in Section~\ref{sec:verification}.}
+\label{tab:orders}
+\input{tables/fitted_orders}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{figures/fig11_fitted_refinement}
+\caption{Log--log fitted convergence slopes for upwind and Lax--Wendroff with the same conditions as Table~\ref{tab:orders}: $a=1$, $T=0.25$, coupled $N=100$--1600 with $\Delta t=0.5h$; independent space $N=64$--512 with $\Delta t=h/64$; independent time $N=64$ with 128--4096 steps. Markers are measured errors, lines are all-grid log-linear fits, labels report slope $\pm$ regression SE. The reference is translated cell means for coupled/space tests and the exact discrete generator for time.}
+\label{fig:fits}
+\end{figure}
+
+
+The independent signed full-step shift checks reached maximum $L^\infty=7.11\times10^{-15}$, meeting the declared tolerance even at the periodic seam. At $N=64$ and nominal $C=1$, the endpoint $T=0.20703125$ requires one final fractional step with $C=0.25$. The computed state agrees exactly with the hand stencil, yet the square-pulse error against translated means reaches $0.125$. Thus a full-step exact-shift identity is not a licence to claim exactness at arbitrary snapshot times.
+
+\begin{table}[htbp]
+\centering
+\caption{Independent CFL falsification probe: final-to-initial Nyquist amplitude after 60 full steps ($a=1$, $N=64$, $h=1/64$, $\Delta t=Ch$, $T=60\Delta t$). Theory uses $|G(\pi)|^{60}$; measured multipliers agree with the analytic values to $10^{-12}$ per step. Data: independent validation record~\cite{teamqverification}.}
+\label{tab:cfl}
+\begin{tabular}{lrrr}
+\toprule
+Scheme & $C=0.99$ & $C=1$ & $C=1.01$\\
+\midrule
+Upwind & 0.29755 & 1.00000 & 3.28103\\
+Lax--Wendroff & 0.08744 & 1.00000 & 10.64170\\
+\bottomrule
+\end{tabular}
+\end{table}
+Both schemes satisfy the stable-boundary tests in Table~\ref{tab:cfl}. Deliberate growth above the boundary is evidence for, not a failure of, the stated stability claim. Lax--Wendroff's stronger amplification at $C=1.01$ is specific to this Nyquist probe. Conversely, neither the decay below one nor mass conservation establishes waveform fidelity.
+
+The matched-accuracy run in Table~\ref{tab:cost} establishes a practical comparison for a specified smooth solution. On this doubling sequence Lax--Wendroff reaches the error budget with $64$ times fewer cell updates and approximately $4.2$ times lower median integration time. These measured quantities are distinct: array allocation and vector operations influence elapsed time, and the grid search does not guarantee the smallest possible passing grid.
+\begin{table}[htbp]
+\centering\small
+\caption{Matched absolute $L^2\le0.008$ accuracy for exact shifted cell averages of $1+0.35\cos(6\pi x+0.3)$, $a=1$, $C=0.5$, $T=0.25$. First passing doubled grid, $h=1/N$, $\Delta t=0.5h$. Timing is median of seven integrations after one warm-up, excluding plotting and I/O, on the verification environment in Section~\ref{sec:reproducibility}.}
+\label{tab:cost}
+\begin{tabular}{lrrrrr}
+\toprule
+Scheme & $N$ & Steps & $L^2$ & Cell updates & Time (ms)\\
+\midrule
+Upwind & 1024 & 512 & 0.005309 & 524288 & 7.64\\
+Lax--Wendroff & 128 & 64 & 0.003154 & 8192 & 1.81\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Waveform fidelity is not conservation}
+The smooth-profile primary test at $N=1600$ shows a range change of approximately $-0.01506$ for upwind versus $-1.46\times10^{-6}$ for Lax--Wendroff. Signed first-harmonic displacement is negligible for upwind at this Courant number and about $-4.82\times10^{-7}$ periods for Lax--Wendroff. For the primary square pulse at the same resolution, upwind stays within $[0,1]$ and has TV 2. Lax--Wendroff overshoots and undershoots by about 0.237 and has TV 4.180. The falling-front threshold widths are $0.023125$ (37 cells) and $0.0100$ (16 cells); its narrower Lax--Wendroff width comes at the price of ringing. The respective $L^\infty$ errors, $0.471834$ and $0.584038$, reinforce that smaller $L^1$ or narrower fronts do not imply uniform convergence at discontinuities.
+
+Figure~\ref{fig:diagnostics} compares phase, amplitude and non-smooth fidelity across the coupled grids. Figure~\ref{fig:pulse} uses a time--space view to distinguish numerical smearing and alternating errors around the advancing discontinuities. Figure~\ref{fig:mass} quantifies mass through the entire corresponding run; the roundoff-scale errors are consistent with exact discrete telescoping, not just a small final mass discrepancy.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth]{figures/fig06_core_diagnostics}
+\caption{Core upwind and Lax--Wendroff fidelity relative to exact translated cell averages for $N=100$--1600, $h=1/N$, $\Delta t=0.5h$, $T=0.25$. (a) First-mode signed displacement; (b) peak-to-peak change; (c) square-pulse periodic TV; (d) overshoot above exact maximum. Original tracked data: \texttt{core\_errors.csv}.}
+\label{fig:diagnostics}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig07_pulse_history}
+\caption{Core square-pulse evolution for $N=200$, $h=0.005$, $\Delta t=0.0025$ ($C=0.5$), $0\le t\le0.25$, all 101 snapshots. (a) Exact translated cell means; (b),(c) pointwise signed cell-mean errors of upwind and Lax--Wendroff with a common scale, showing smeared and oscillatory fronts respectively. Source: \texttt{core\_pulse\_history.csv}.}
+\label{fig:pulse}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig10_core_mass_drift}
+\caption{Mass throughout the same Core square-pulse run ($N=200$, $h=0.005$, $\Delta t=0.0025$, $T=0.25$). Exact and both numerical solutions overlap at $M(t)/M(0)=1$; the right panel displays the same positive ratio on a logarithmic scale, with absolute peak changes annotated at order $10^{-16}$. Derived from original cell-mean snapshots, using each series' own initial mean.}
+\label{fig:mass}
+\end{figure}
+
+\subsection{Conservative extensions and reference adequacy}
+In the independent Deep check, $N=512$ leads to $L^1$ errors $0.004349$ at $t=0.25$ and $0.016014$ at $t=0.5$, with corresponding fine-pair orders $0.984$ and $0.960$. Independent RK4 step halving changes cell means by at most $1.40\times10^{-10}$ in $L^\infty$; the primary map difference against that reference is $4.48\times10^{-8}$ or less. The full-period characteristic map returns the initial field to $4.69\times10^{-12}$ in $L^\infty$. Positivity and weighted face-flux bounds passed; the largest Core/Deep mass difference is $1.11\times10^{-16}$.
+
+For Open, the independent entropy reference yields at $N=640$ Godunov $L^1=0.004356$ at $t=0.25$ (before the shock) and $0.004933$ at $t=0.45$ (after the shock). The former gives fine-pair order 0.958; the latter retains $L^\infty=0.3483$. The $16\times$ MUSCL reference has much smaller $L^1$ errors, $4.83\times10^{-7}$ and $5.55\times10^{-7}$ respectively, against that independent entropy reference. Both Godunov and the fine reference recover the shock within $0.0007813=h/2$ at $t=0.45$; maximum Godunov mass discrepancy is $2.22\times10^{-16}$. Total variation and quadratic entropy decrease at the recorded times. These results meet the stated acceptance criteria for this test profile, including a reference fine enough to distinguish numerical shock smearing from reference uncertainty.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig08_reference_checks}
+\caption{Deep conservative upwind and Open first-order Godunov on $N=80$--640, $h=1/N$. (a) Deep at $t=0.5$, $\Delta t\max a/h\le0.5$: baseline $L^1$ error versus characteristic-map refinement difference. (b) Open at $t=0.45$, adaptive $\Delta t=0.4h/\max|1+u|$ clipped to the output: baseline $L^1$ versus reference difference on $8\times$ and $16\times$ refined grids. (c) Shortest periodic shock distance to analytical $x=0.4$, versus $h/2$. These are primary reference checks, complementary to independent entropy/RK4 comparisons.}
+\label{fig:reference}
+\end{figure}
+
+\clearpage
+\subsection{Learned-operator generalisation and recurrent prediction}
+The archived primary smooth-input experiment shows that the trained model improves on first-order conservative baselines in Core and Deep, but Lax--Wendroff is more accurate for smooth constant-speed translation. The result at Open is effectively tied with Godunov at reported precision. The three-seed stress results in Table~\ref{tab:stress} demonstrate why smooth test error alone is not adequate evidence of reliable operator learning. These are comparisons on the same respective inputs and splits, not the original papers' geometry tests.
+\begin{table}[htbp]
+\centering\small
+\caption{Archived challenge and rollout relative $L^2$ errors (\%): means over three training seeds. Joint held-out direct queries at $T=1$ use $N=512$ and the corresponding exact/characteristic/refined numerical cell-mean labels; smooth autoregressive tests use three fixed trajectories per problem, 20 steps of $0.1$ up to $T=2$. Read from the repository's paper-baseline comparison CSV.}
+\label{tab:stress}
+\begin{tabular}{llrrr}
+\toprule
+Protocol & Model & Core & Deep & Open\\
+\midrule
+High frequency & MENO & 11.17 & 10.67 & 6.44\\
+ & MFE-MIONet & 13.58 & 13.06 & 10.31\\
+Square pulse & MENO & 99.10 & 88.42 & 108.26\\
+ & MFE-MIONet & 101.15 & 62.57 & 142.92\\
+Smooth rollout & MENO & 6.20 & 76.05 & 10.65\\
+ & MFE-MIONet & 15.52 & 381.77 & 8.84\\
+\bottomrule
+\end{tabular}
+\end{table}
+The MENO recurrent Deep case is especially problematic: absolute mass drift is $0.35845\pm0.05063$, compared with $0.00785\pm0.00248$ for Core and $0.00833\pm0.00615$ for Open (Figure~\ref{fig:rollout}). The model imposes periodicity through its representation but does not enforce conservative flux balance; repeated input of its own predictions creates a distribution shift. The small recurrent test set cannot establish average long-term reliability.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.91\linewidth]{figures/fig09_meno_rollout}
+\caption{Archived MENO autoregressive test, $N=512$, 20 prediction steps of $\Delta t=0.1$ to $T=2$, three fixed smooth trajectories per problem per seed. (a) Relative cell-mean $L^2$ error against the problem-specific reference evolution; (b) absolute change of spatial mean from the initial state. Bars are means and error bars sample standard deviations of the three seed-level averages.}
+\label{fig:rollout}
+\end{figure}
+
+For the external fixed-speed PDEBench problem, the learned MENO and FNO adaptations have final relative $L^2$ means $5.07\%$ and $5.19\%$, respectively, with overlapping seed variability. The deterministic periodic Fourier shift baseline reaches $0.346\%$ at $t=2$ and $0.215\%$ averaged over the 20 positive times. Its residual is measured against stored simulated frames, not exact continuum values. This controlled comparison favours using known physics in this simple setting, while testing learning on unseen initial data. It does not establish cross-speed or nonlinear benchmark performance.

@@ -1,0 +1,73 @@
+% MTH321 Project 3 -- based on latex_report_template_ibvp.tex.
+% Build: latexmk -pdf Method.tex
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
+\usepackage{array,xurl}
+\hypersetup{hidelinks,pdftitle={A Verified Numerical Study of Periodic Advection},pdfauthor={Team Q}}
+\setlength{\emergencystretch}{2em}
+\setcounter{tocdepth}{2}
+\graphicspath{{figures/}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Torus}{\mathbb{T}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\UW}{\text{Upwind}}
+\newcommand{\LW}{\text{Lax--Wendroff}}
+\title{\textbf{A Verified Numerical Study of Periodic Advection:}\\[1mm]{\Large\textbf{Stability, Waveform Fidelity and Neural Operator Learning}}\\[2mm]
+\large MTH321 Project 3 (PDE IBVP) --- Direction 3}
+\author{Team Q\\
+\small Tianrui Ji, 2361367 \quad Meichen Ding, 2362344 \quad Jingyan Wei, 2361411\\
+\small Han Liu, 2364393 \quad Jiasheng Xu, 2251640}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+This study investigates constant-speed periodic advection using the upwind and Lax--Wendroff schemes, and extends the same conservation-law framework to variable-speed and nonlinear transport. Fourier analysis predicts stability for the two Core schemes when the Courant number satisfies $C\leq 1$; measured high-frequency amplification verifies the boundary, including deliberate instability above it. At $C=0.5$ the fine-pair smooth $L^2$ orders are $0.97$ and $2.00$. For a square pulse, both methods conserve mass, but the upwind method smears the front and Lax--Wendroff produces overshoots of $0.237$ at $N=1600$. An independent matched-accuracy experiment attains absolute $L^2\leq0.008$ using 524,288 upwind cell updates versus 8,192 Lax--Wendroff updates. Conservative variable-speed upwind and Godunov tests confirm mass balance and the expected compression or shock behaviour. A periodic MENO adaptation gives mean relative $L^2$ errors of $0.64\%$, $0.95\%$ and $3.21\%$ on smooth Core, Deep and Open test trajectories, but suffers large errors on square pulses and recurrent Deep predictions. On PDEBench the known-speed Fourier shift outperforms both learned baselines. The conclusions distinguish stability, accuracy, fidelity and measured computational work, and explicitly separate independently verified numerical evidence from archived GPU aggregates.
+\end{abstract}
+
+\section{Question and continuous model}
+\label{sec:model}
+\input{model_section}
+
+\section{Discretisation and analysis}
+\label{sec:algorithm}
+\input{algorithm_context}
+% The GitHub algorithm_section.tex file below is included without any edits.
+% Its section headings are demoted only by this local outer grouping.
+\begingroup
+  \let\section\subsection
+  \let\subsection\subsubsection
+  \input{algorithm_section}
+\endgroup
+\input{analysis_support}
+
+\section{Verification design}
+\label{sec:verification}
+\input{verification_design}
+
+\section{Results}
+\label{sec:results}
+\input{results_section}
+
+\section{Interpretation and limitations}
+\label{sec:interpretation}
+\input{interpretation}
+
+\section{Reproducibility and AI claim audit}
+\label{sec:reproducibility}
+\input{reproducibility}
+
+\section{Conclusion}
+\label{sec:conclusion}
+\input{conclusion}
+\clearpage
+\bibliographystyle{plain}
+\bibliography{refs}
+\clearpage
+\appendix
+% Appendix contents to be supplied and verified by the team after the body is agreed.
+\section{Individual Contribution Statements}
+\section{Team AI Transparency Log}
+\section{Additional Derivations and Results}
+\end{document}

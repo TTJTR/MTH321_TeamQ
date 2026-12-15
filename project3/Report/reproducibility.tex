@@ -1,0 +1,77 @@
+\subsection{Source, environment and commands}
+The evidence repository is \url{https://github.com/TTJTR/MTH321_TeamQ/tree/main/project3}, viewed at commit \path{c4d2fea3451b5166e64e6ba61cb58e9fb04ea508}. The independent verification run~\cite{teamqverification} predates the additional paper-baseline archive and pinned commit \path{be5ec5497cf3a5b0b98d44f286f18c0a845444ba}. Distinguishing these two versions avoids attributing a later GPU baseline to the earlier independent execution.
+
+The course repository uses Python 3.10+ and its editable package \texttt{periodic-meno} with NumPy, Matplotlib and PyTorch. The independent recorded run used Windows 11 x86-64, Intel Family 6 Model 154, CPython 3.13.15, NumPy 2.5.3, Matplotlib 3.11.1 and PyTorch 2.15.0+cpu, with BLAS/OpenMP threads limited to one and the Agg plotting backend. The separate formal training used GPU hardware; the original model README identifies RTX 3090 for formal training. Joint MENO, joint MFE-MIONet, PDEBench MENO and PDEBench FNO archives identify jobs 3208316, 3309931, 3255757 and 3309932 respectively. The configs and archived data manifests record dimensions, optimiser choices, seeds, source hashes and split identifiers.
+
+From the repository's \texttt{project3/} directory, in the course environment:
+\begin{verbatim}
+conda activate dl
+python -m pip install -e ./advection_meno
+python -B -m unittest discover -s advection_meno/tests -v
+python -B algorithm_section/run_all.py
+python -B algorithm_section/paper_baseline_tables.py
+\end{verbatim}
+The last two commands regenerate the numerical CSVs, original figures and LaTeX tables from the CPU driver and archived model aggregates. Run in a separate clean copy to avoid overwriting tracked evidence. For independent verification use a fresh output directory:
+\begin{verbatim}
+mkdir verification
+python -B test/validate_periodic.py --output verification/periodic.csv
+python -B test/validate_refinement.py --out verification
+python -B test/validate_open.py --csv verification/open.csv
+python -B test/verify_meno.py
+\end{verbatim}
+Use \texttt{MPLBACKEND=Agg}, \texttt{OMP\_NUM\_THREADS=1}, \texttt{OPENBLAS\_NUM\_THREADS=1} and \texttt{MKL\_NUM\_THREADS=1} for replication of the recorded CPU environment. The independent commands and clean stock-driver comparison are documented in \path{test/README.md}; CPU smoke configuration and exact verification commands are also given there. The report package's \path{support/report_diagnostics.py} reads the bundled original CSV snapshots (no new simulations) to regenerate the fitted-order table, convergence-fit plot and additional mass plot. The LaTeX entry point is \texttt{Method.tex}; run \texttt{latexmk -pdf Method.tex} from the report folder, or pdfLaTeX, BibTeX and pdfLaTeX twice.
+
+For formal retraining, use CUDA-enabled PyTorch in \path{project3/advection_meno/}. To avoid relying on existing checkpoints, prepare and train with the documented configurations:
+\begin{verbatim}
+python -m periodic_meno prepare --config configs/experiment.json \
+  --data data/formal
+python -m periodic_meno train --config configs/experiment.json \
+  --data data/formal --out runs/formal --device cuda --no-plots
+python -m periodic_meno train --config configs/joint_mfe_mionet.json \
+  --data data/formal --out runs/joint_mfe_mionet --device cuda --no-plots
+\end{verbatim}
+Install the optional Parquet dependencies with \path{python -m pip install -e ".[pdebench]"}. The five-shard, checksum-verified public PDEBench preparation is documented in \path{advection_meno/README.md} (source mirror and fixed split in that README). Download the five ordered shards, then run:
+\begin{verbatim}
+python -m periodic_meno.pdebench data/pdebench_raw/beta0.4-{0,1,2,3,4}.parquet
+python -m periodic_meno train --config configs/pdebench.json \
+  --data data/pdebench_beta04 --out runs/pdebench_beta04 --device cuda
+python -m periodic_meno train --config configs/pdebench_fno.json \
+  --data data/pdebench_beta04 --out runs/pdebench_fno --device cuda --no-plots
+python -m periodic_meno baselines --config configs/pdebench.json \
+  --data data/pdebench_beta04 --out runs/pdebench_classic --device cpu
+\end{verbatim}
+The brace expansion in the first line is Bash syntax. For independent Slurm seed jobs, the documented \texttt{aggregate} command checks data and configuration fingerprints and combines the results only after all seeds finish. The original commands are retained in the README files, including the shard download and exact aggregate-file paths. Archive tables record results from prior runs, not performance promises.
+
+\subsection{Independent execution record and trusted interfaces}
+The team's recorded independent test run passed all 18 stock unit tests, including checkpoint/resume. A clean re-run of the primary numerical driver reproduced all eight CSVs (22,550 rows) within absolute tolerance $2\times10^{-12}$ or relative tolerance $10^{-10}$; largest absolute discrepancy was $4.53\times10^{-12}$. Two original LaTeX tables matched as text and all nine figures regenerated. The independent Core/Deep, refinement/cost and Open test programs passed their declared checks, including both expected above-boundary instability cases.
+
+For the MENO pipeline, the independent CPU smoke test trained three seeds for two epochs on a 32-cell grid, with snapshots at $0,0.05,0.1$. Data checks covered 18 trajectories across five splits, disjoint initial data and file hashes. The maximum independent exact Core label discrepancy was $5.95\times10^{-8}$. The pre-training forward/backward check took no optimiser step. Each seed exported 27 held-out snapshots; recalculated errors and mass aggregates agreed within $10^{-12}$, with smooth final relative $L^2$ fractions $0.1138,0.2457,0.2504$ for Core, Deep and Open. These demonstrate that the small CPU training/evaluation path works, not that the formal GPU model attains particular accuracy. The archive audit checked schemas, aggregated arithmetic and 10,000 unique split IDs. Training and benchmarking the complete GPU configurations, the original learned rollout and public data ingestion were not rerun by that independent CPU test.
+
+Team-owned implementations are the grid/flux updates, cell-average references, diagnostics, training/evaluation orchestration and periodic neural adaptations. Trusted interfaces include NumPy array rolls (periodic shifts), quadrature and discrete Fourier transforms, PyTorch automatic differentiation/optimisation/checkpointing, and Matplotlib rendering. Exact-shift and modal-amplification tests check the actual numerical updates; independent Fourier/overlap, RK4 and entropy references test the reference computations. The CPU smoke test, split checks and independent aggregation test the use of the learning library, rather than assuming its output proves model correctness. Neither classical explicit method uses an iterative linear solver.
+
+\subsection{AI use and claim audit}
+The project README records AI assistance with code, testing, figures and algorithm drafting. AI assistance also helped organise this manuscript against the course template, synthesise the already recorded evidence, and create the report-only regression and mass post-processing. The original algorithm text was preserved, not silently rewritten. The following audit summaries link material claims to independent evidence in the group's verification record and the new arithmetic checks; they do not replace member-specific declarations or the complete team transparency log, which remain to be supplied.
+
+Two further reproducible defects limit interface robustness. Descending output times $[0.25,0.125]$ return a duplicated state with $L^\infty$ error $0.371640$ (Core) or $1.262040$ (Deep) against a separate valid run. Nonfinite targets or initial arrays can produce NaN metrics. These examples were reproduced on the repository code; published runs use ordered times and finite arrays. Reject unrestricted robustness; add input validation and regression tests. No source code was modified for this report.
+
+\clearpage
+\begin{table}[!htbp]
+\centering\small
+\caption{Three material claim audits. Accepted results are conditional on the assumptions and recorded independent evidence; rejected overclaims are not used as conclusions.}
+\label{tab:audit}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.35cm}>{\raggedright\arraybackslash}p{5.1cm}>{\raggedright\arraybackslash}p{6.7cm}@{}}
+\toprule
+Claim and risk & Independent falsifier and evidence & Decision and remaining limitation\\
+\midrule
+Both Core schemes are stable for $C\le1$ (constant $a$, periodic grid). Risk: confusing linear stability with shape fidelity. &
+Predict Nyquist growth above but not inside bound; compare multipliers and probe pulse extrema. Table~\ref{tab:cfl} agrees to $10^{-12}$ per step; Lax--Wendroff rings at $C=0.5$. &
+Accept Fourier $L^2$ stability for stated assumptions; reject the inference that stability implies TVD, positivity or good discontinuous-wave fidelity.\\
+Lax--Wendroff is second order (smooth solution, fixed-CFL coupled refinement). Risk: assuming second-order fixed-grid time integration. &
+Isolate time from space using exact discrete generator, with time contamination below 10\%; Table~\ref{tab:orders} shows coupled slope 1.991 but fixed-grid fine-pair time slope 1.001. &
+Modify claim to second-order coupled smooth refinement and asymptotically first-order temporal limit against the specific generator. Accepted for the stated resolved mode and refinement regime.\\
+MENO generalises and improves baselines (common data split, three seeds). Risk: interpreting low smooth error or archived summaries as universally superior or independently retrained. &
+Stress unseen higher frequencies, pulse and long rollout; check classical Fourier shift and CPU independently recomputed metrics. Table~\ref{tab:stress} and Figure~\ref{fig:rollout} expose failures; Fourier shift outperforms learned models. &
+Accept narrow smooth-set comparison and archive arithmetic; reject general superiority and guaranteed long-term conservation. Full GPU raw outputs not available for fresh recomputation; cost and generalisation remain open.\\
+\bottomrule
+\end{tabular}
+\end{table}
