@@ -1,0 +1,20 @@
+\begin{formbox}
+\textbf{Meichen Ding} (Student ID: 2362344)\\
+\textbf{Role:} Theory and mathematical analysis; repository handle \texttt{Marek-17}.\\[0.5mm]
+\textbf{1. My specific contributions to this project:}
+\begin{enumerate}[leftmargin=1.3em,itemsep=0.4pt,topsep=1pt]
+\item I formulated and wrote the continuous theory in the Method. This includes the periodic scalar conservation law and its nondimensionalisation, the unified Core/Deep/Open/MENO setting, the compatibility and well-posedness assumptions, the Core exact solution, the Deep characteristic map, and the entropy-solution definition used for Open. I also set out the distinction among consistency, discrete stability, convergence, and fidelity.
+\item I derived the two baseline schemes and their analysis: upwind from forward Euler plus a backward difference, and Lax--Wendroff from the second-order Taylor expansion. I derived their truncation and modified equations and the Fourier multipliers, obtained the sharp condition $C\le 1$, proved the exact one-cell shift at $C=1$, and explained why the Taylor elimination $u_{tt}=a^2u_{xx}$ is specific to constant $a$. For the extensions I wrote the conservative upwind positivity/mass argument for Deep, the Godunov flux cases and the shock-time/symmetry argument for Open.
+\item I wrote the Method and its derivation appendix and checked that the theoretical claims were not stronger than the team's numerical evidence. The repository code and independent validation scripts are team artefacts: I did not write that code and do not claim the numerical runs as my implementation. I used the reported validation record only to calibrate the claims and to label archive-only results, not as a substitute for the derivations.
+\item I also wrote the requirements/evidence cross-check for the method packet. I separated what the derivation proves, what the team's computations check, and what remains an assumption or limitation. In particular, I did not present the Fourier stability result as a general theorem for variable-coefficient or nonlinear equations, and I did not treat exact mass conservation as shape preservation.
+\end{enumerate}
+
+\textbf{2. The hardest conceptual obstacle I encountered:} separating stability from accuracy and fidelity. At $C=1$ both Core schemes are the exact one-cell shift, so a run at the stability boundary shows no phase or amplitude error. To explain what the Fourier test actually measures I had to use the full multiplier (not only its modulus), together with the modified equation, and distinguish the constant-coefficient derivation from the variable-speed and nonlinear extensions. The same distinction explains why a small amplification factor is not an accuracy statement and why a conservative scheme can still smear or ring a pulse.
+
+\textbf{3. One piece of AI-generated output my team used, and what I changed:} The material AI-assisted step was a draft of the Fourier-symbol and modified-equation paragraph. The draft treated the multiplier condition as an accuracy claim and did not clearly separate the constant-coefficient Taylor step. I re-derived the coefficients and the $C=1$ identity, checked the phase argument, corrected the text, and rewrote the Lax--Wendroff scope so that its $u_{tt}=a^2u_{xx}$ step is not reused for variable $a$. I accepted the final wording only after matching it to the derivation and the team's reported evidence.
+
+\textbf{4. One thing I still do not fully understand:} how to derive a rigorous a priori error or entropy bound for the variable-coefficient and nonlinear finite-volume extensions, especially MUSCL--Godunov across a formed shock. I can explain and check the local truncation and monotonicity arguments, but I cannot yet predict the shock-position error or prove that the limited reconstruction is entropy-admissible at every grid resolution. I also do not have a structural argument for when the learned MENO correction remains accurate outside the training distribution.
+
+\vspace{1.5mm}
+\noindent\textbf{Signature:} Meichen Ding \hfill \textbf{Date:} 14 December 2026
+\end{formbox}

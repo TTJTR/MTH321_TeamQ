@@ -1,0 +1,488 @@
+\noindent This appendix supplies the algebra behind the Core, Deep and Open
+claims used in the main text. It follows the finite-volume notation of
+Sections~\ref{sec:model}--\ref{sec:verification}: $u(x_j,t_n)$ is the exact
+smooth solution at a node, $U_j^n$ is the discrete cell average, and the
+superscript is suppressed where no confusion can arise. In this appendix,
+where a sign matters, $C$ denotes the signed Courant number
+$a\Delta t/h$; elsewhere the main text writes $C=|\nu|$ for its nonnegative
+Courant number and takes $a>0$ unless stated otherwise. The main-text
+definitions and numerical tables remain authoritative; this appendix records
+the derivations and qualifications behind them.
+
+\subsection{Upwind truncation and modified equation}
+\label{app:upwind}
+
+For $a>0$, $C=a\Delta t/h$, and a smooth exact solution evaluated at the
+nodes, the residual of the upwind update after division by $\Delta t$ is
+\begin{align}
+R_{\mathrm{up}}
+&=\frac{u_j^{n+1}-u_j^n}{\Delta t}
+  +a\,\frac{u_j^n-u_{j-1}^n}{h}\notag\\
+&=u_t+\frac{\Delta t}{2}u_{tt}+\frac{\Delta t^2}{6}u_{ttt}
+  +a\left(u_x-\frac h2u_{xx}+\frac{h^2}{6}u_{xxx}\right)
+  +O(\Delta t^3+h^3).
+\end{align}
+For the constant-coefficient transport equation,
+$u_t=-au_x$, $u_{tt}=a^2u_{xx}$ and
+$u_{ttt}=-a^3u_{xxx}$. Substituting these identities gives
+\begin{equation}
+R_{\mathrm{up}}
+=\frac{ah}{2}(C-1)u_{xx}
+ +\frac{ah^2}{6}(1-C^2)u_{xxx}
+ +O(h^3+\Delta t^3).
+\label{eq:up-res}
+\end{equation}
+Equivalently, smooth solutions of the scheme satisfy the modified equation
+\begin{equation}
+u_t+au_x
+=\frac{ah}{2}(1-C)u_{xx}
+ -\frac{ah^2}{6}(1-C^2)u_{xxx}
+ +O(h^3+\Delta t^3).
+\label{eq:up-modified}
+\end{equation}
+The first term is numerical diffusion: it is positive for $0<C<1$ and
+vanishes at $C=1$. The second term is a dispersive correction; for a
+Fourier mode $e^{i(j\theta-\omega t)}$ it changes the phase speed by an
+amount of order $h^2$. At $C=1$ \eqref{eq:up-modified} has no error term
+at the displayed order, which is the Taylor-series explanation of the
+exact one-cell shift. For a change of $\Delta t$ at fixed $h$, however,
+$C$ is not held fixed, and the leading term is the $O(h)$ diffusion term
+unless $C=1$ exactly; this is why a temporal refinement at fixed $N$ is a
+first-order test for upwind as well.
+
+The conserved-cell form is obtained by summing
+$U_j^{n+1}-U_j^n=-(\Delta t/h)(F_{j+1/2}-F_{j-1/2})$ over a periodic ring.
+Every interior face occurs once with each sign, so
+\begin{equation}
+\sum_{j=0}^{N-1}U_j^{n+1}=\sum_{j=0}^{N-1}U_j^n
+\label{eq:mass-up}
+\end{equation}
+in exact arithmetic. For $a>0$ the upwind face flux is
+$F_{j+1/2}=aU_j$; the update is
+\begin{equation}
+U_j^{n+1}=U_j^n-C(U_j^n-U_{j-1}^n),
+\label{eq:up-flux}
+\end{equation}
+which is identical to the signed-Courant formula in the main text. It is
+a convex combination of $U_j^n$ and $U_{j-1}^n$ when $0\le C\le1$; hence
+\begin{equation}
+\min_k U_k^n\le U_j^{n+1}\le\max_k U_k^n,
+\qquad
+\operatorname{TV}(U^{n+1})\le\operatorname{TV}(U^n)
+\label{eq:up-tvd}
+\end{equation}
+for periodic data, with $\operatorname{TV}(U)=\sum_j|U_{j+1}-U_j|$.
+The same algebra with the reflected neighbour $U_{j+1}$ applies when
+$a<0$; the direction of information flow changes, not the structure of
+the proof.
+
+\subsection{Lax--Wendroff Taylor expansion and modified equation}
+\label{app:lw}
+
+Along an exact smooth solution, Taylor expansion in time gives
+\begin{equation}
+u(x,t+\Delta t)
+=u+\Delta t u_t+\frac{\Delta t^2}{2}u_{tt}
+ +\frac{\Delta t^3}{6}u_{ttt}+O(\Delta t^4).
+\end{equation}
+Using $u_t=-au_x$ and $u_{tt}=a^2u_{xx}$ gives
+\begin{equation}
+u(x,t+\Delta t)
+=u-a\Delta t u_x+\frac{a^2\Delta t^2}{2}u_{xx}
+ -\frac{a^3\Delta t^3}{6}u_{xxx}+O(\Delta t^4).
+\label{eq:lw-taylor}
+\end{equation}
+The centred stencils are
+\begin{equation}
+u_x=\frac{u_{j+1}-u_{j-1}}{2h}
+   -\frac{h^2}{6}u_{xxx}+O(h^4),
+\qquad
+u_{xx}=\frac{u_{j+1}-2u_j+u_{j-1}}{h^2}
+   -\frac{h^2}{12}u_{xxxx}+O(h^4).
+\label{eq:centred}
+\end{equation}
+Substituting \eqref{eq:centred} into the update
+\[
+U_j^{n+1}=U_j^n-\frac{a\Delta t}{2h}(U_{j+1}^n-U_{j-1}^n)
+ +\frac{a^2\Delta t^2}{2h^2}(U_{j+1}^n-2U_j^n+U_{j-1}^n)
+\]
+and comparing with \eqref{eq:lw-taylor} leaves
+\begin{equation}
+\frac{u_j^{n+1}-u_j^n}{\Delta t}
++au_x+\frac{ah^2}{6}(1-C^2)u_{xxx}
++O(\Delta t^3+h^3)=0.
+\label{eq:lw-res}
+\end{equation}
+Thus the modified equation is
+\begin{equation}
+u_t+au_x
+=-\frac{ah^2}{6}(1-C^2)u_{xxx}
+ +O(h^3+\Delta t^3).
+\label{eq:lw-modified}
+\end{equation}
+For a Fourier mode with wavenumber $k$, this predicts the phase relation
+\begin{equation}
+\omega(k)=ak-\frac{ah^2}{6}(1-C^2)k^3+O(k^5);
+\label{eq:lw-phase}
+\end{equation}
+the group velocity is lower than $a$ for $0<C<1$, so high-frequency
+components lag and ring near a jump. At $C=1$ the coefficient of
+$u_{xxx}$ vanishes. The derivation uses $u_{tt}=a^2u_{xx}$, which is
+the constant-coefficient identity; it is not available for the Deep
+variable-speed flux, which is why that tier uses the conservative upwind
+update rather than this Lax--Wendroff formula.
+
+The Lax--Wendroff update can also be written in conservative flux form:
+\begin{equation}
+F_{j+1/2}^{\mathrm{LW}}
+=\frac a2(U_j+U_{j+1})
+ -\frac{a^2\Delta t}{2h}(U_{j+1}-U_j).
+\label{eq:lw-flux}
+\end{equation}
+Subtracting the face fluxes at $j+1/2$ and $j-1/2$ and multiplying by
+$\Delta t/h$ reproduces the three-point update. This form makes the
+telescoping mass identity transparent and shows that Lax--Wendroff is
+a finite-volume method with a centred two-state flux plus a
+Lax--Friedrichs-type diffusion, not a non-conservative centred scheme.
+
+\subsection{Fourier symbols and the sharp stability boundary}
+\label{app:fourier}
+
+On the periodic ring, substitute the Fourier mode
+$U_j^n=\widehat U^ne^{ij\theta}$, $\theta\in[-\pi,\pi]$, into the
+upwind and Lax--Wendroff updates. For $a>0$ and $C=a\Delta t/h$,
+\begin{align}
+G_{\mathrm{up}}(\theta)
+&=1-C+Ce^{-i\theta},\label{eq:gup}\\
+G_{\mathrm{LW}}(\theta)
+&=1-\frac C2(e^{i\theta}-e^{-i\theta})
+  +\frac{C^2}{2}(e^{i\theta}-2+e^{-i\theta})\notag\\
+&=1-C^2(1-\cos\theta)-iC\sin\theta.
+\label{eq:glw}
+\end{align}
+The squared moduli are
+\begin{align}
+|G_{\mathrm{up}}|^2
+&=1-4C(1-C)\sin^2\frac{\theta}{2},
+\label{eq:gup-mod}\\
+|G_{\mathrm{LW}}|^2
+&=1-4C^2(1-C^2)\sin^4\frac{\theta}{2}.
+\label{eq:glw-mod}
+\end{align}
+For $C\in[0,1]$ both right-hand sides lie in $[0,1]$ for every
+$\theta$. If $C>1$, evaluate the Nyquist mode $\theta=\pi$:
+$G_{\mathrm{up}}(\pi)=1-2C$ and
+$G_{\mathrm{LW}}(\pi)=1-2C^2$, whose moduli are $2C-1>1$ and
+$2C^2-1>1$, respectively. This proves the sharp condition $C\le1$ for
+both schemes. At $C=1$,
+\begin{equation}
+G_{\mathrm{up}}(\theta)=e^{-i\theta}=G_{\mathrm{LW}}(\theta),
+\label{eq:g-one}
+\end{equation}
+so every Fourier mode is shifted by exactly one cell per full step.
+For $a<0$ the symbols are the complex conjugates of
+\eqref{eq:gup}--\eqref{eq:glw}; the modulus argument is unchanged and
+the shift at $C=1$ is in the opposite direction.
+
+The modulus $|G|$ measures amplitude (dissipation); the phase
+$\arg G$ measures propagation. For a single mode the exact phase per step
+is $-C\theta$ (equivalently $-a\Delta t k$ with $\theta=kh$). The
+difference between the numerical phase and the exact phase is the
+dispersion error; it is visible in the pulse experiments as lag/ringing
+even where the amplitude factor is close to one. A useful diagnostic is
+the first-harmonic displacement reported in the validation protocol:
+$-\arg(\widehat U^1/\widehat U^1_{\mathrm{ref}})/(2\pi)\pmod 1$. It is a
+global phase measure, not a front position, and it is used only on the
+Core smooth periodic test where a first harmonic is meaningful.
+
+\subsection{Deep: characteristic map, discrete mass and positivity}
+\label{app:deep}
+
+For $a\in C^1([0,1])$ periodic with $a(x)>0$, define the travel-time
+coordinate
+\begin{equation}
+\tau(x)=\int_0^x\frac{\mathrm ds}{a(s)},\qquad
+\frac{\mathrm d\tau}{\mathrm dx}=\frac1{a(x)}>0.
+\label{eq:tau}
+\end{equation}
+Along a characteristic $\mathrm dx/\mathrm dt=a(x)$,
+\begin{equation}
+\frac{\mathrm d}{\mathrm dt}\tau(x(t))
+=\frac{1}{a(x(t))}\dot x(t)=1,
+\end{equation}
+so $\tau(x(t))-t$ is constant. The backward footpoint satisfies
+\begin{equation}
+\tau(\xi)=\tau(x)-t,\qquad
+\xi(x,t)=\tau^{-1}\bigl(\tau(x)-t\bigr)
+\label{eq:foot}
+\end{equation}
+on the unwrapped line. Because $u_0$ is 1-periodic, the value
+$u_0(\xi)$ is independent of the integer representative of $\xi$;
+this is why the periodic extension of $\tau$ can be used without a
+boundary condition at $x=1$.
+
+For the period, periodicity of $a$ gives
+$\tau(x+1)=\tau(x)+\tau(1)$ and
+\begin{equation}
+\tau(1)=\int_0^1\frac{\mathrm dx}{1+\tfrac12\sin(2\pi x)}
+=\frac{2}{\sqrt{3}}\approx1.1547005.
+\label{eq:tau-period}
+\end{equation}
+Here the integral is evaluated with $\theta=2\pi x$ and
+$\int_0^{2\pi}(1+\tfrac12\sin\theta)^{-1}\mathrm d\theta
+=2\pi/\sqrt{1-\tfrac14}=4\pi/\sqrt3$. For the cell-centered
+reference, the mass in the cell centered at $x_j$ at time $t$ is
+\begin{equation}
+m_j(t)=\int_{\xi(x_{j-1/2},t)}^{\xi(x_{j+1/2},t)}u_0(s)\,\mathrm ds
+\label{eq:cellmass}
+\end{equation}
+because the characteristic map carries the cell interval back to its
+initial interval. Dividing by $h$ gives the cell average. This is an
+exact representation of the continuous PDE before discretization; the
+numerical reference evaluates the integral and the inverse map
+numerically and refines both independently.
+
+For the discrete conservative flux
+$F_{j+1/2}=a(x_{j+1/2})U_j$ the update is
+\begin{equation}
+U_j^{n+1}=U_j^n-C_jU_j^n+C_{j-1}U_{j-1}^n,
+\qquad
+C_j=\frac{\Delta t}{h}a(x_{j+1/2}).
+\label{eq:deep-up}
+\end{equation}
+Summing over $j$ telescopes the face fluxes, so total discrete mass is
+conserved to roundoff for every $C_j$. If $U_j^n\ge0$ and
+$0\le C_j\le1$, both coefficients $(1-C_j)$ and $C_{j-1}$ are
+nonnegative, so $U_j^{n+1}\ge0$; positivity is preserved. The sum of
+the two coefficients is $1-C_j+C_{j-1}$, which need not equal one when
+$a$ varies, so the usual convex-combination maximum principle is not
+available from this algebra. That is why the main text claims positivity
+and mass conservation, but not an $L^2$ energy bound or a maximum
+principle for Deep.
+
+The continuous energy identity is also different from the
+constant-speed case. Multiplying $u_t+(a(x)u)_x=0$ by $u$ and
+integrating over the periodic ring gives
+\begin{equation}
+\frac{\mathrm d}{\mathrm dt}\frac12\int_0^1u^2\,\mathrm dx
+=\int_0^1u u_t\,\mathrm dx
+=-\int_0^1u(a u)_x\,\mathrm dx
+=-\frac12\int_0^1a'(x)u^2\,\mathrm dx.
+\label{eq:deep-energy}
+\end{equation}
+Thus the energy can grow where $a'<0$; a variable speed compresses some
+regions and stretches others. A flat $L^2$ norm or a monotone energy is
+not a valid diagnostic here. The correct conserved quantity is mass,
+and the local amplitude is allowed to change; this is the mechanism
+behind the compressed peak in the Deep test.
+
+\subsection{Open: Godunov flux, shocks and entropy}
+\label{app:open}
+
+For $f(u)=u+u^2/2$, $f'(u)=1+u$ and $f''(u)=1>0$, so the flux is
+strictly convex. The scalar Godunov flux is
+\begin{equation}
+\mathcal F(U_L,U_R)=
+\begin{cases}
+\displaystyle \min_{U_L\le u\le U_R}f(u), & U_L\le U_R,\\[2mm]
+\displaystyle \max_{U_R\le u\le U_L}f(u), & U_L>U_R.
+\end{cases}
+\label{eq:godunov}
+\end{equation}
+For the quadratic flux this becomes
+\begin{equation}
+\mathcal F(U_L,U_R)=
+\begin{cases}
+-\frac12, & U_L\le -1\le U_R,\\
+f(U_L), & U_L\le U_R,\ U_L>-1,\\
+f(U_R), & U_L\le U_R,\ U_R<-1,\\
+\max\{f(U_L),f(U_R)\}, & U_L>U_R.
+\end{cases}
+\label{eq:godunov-square}
+\end{equation}
+The four cases correspond to a sonic rarefaction, two smooth
+rarefactions, and a shock. For the project data all cell states are
+positive, so every case reduces to $f(U_L)$; the other cases are kept
+because the flux definition, not an observed sign of the data, is what
+makes the baseline robust when a test crosses the sonic point.
+
+The Rankine--Hugoniot condition for a discontinuity between $u_L$ and
+$u_R$ is
+\begin{equation}
+s=\frac{f(u_L)-f(u_R)}{u_L-u_R}
+=1+\frac{u_L+u_R}{2}.
+\label{eq:rh}
+\end{equation}
+The quadratic entropy pair is
+\begin{equation}
+\eta(u)=\frac{u^2}{2},\qquad
+q(u)=\int^u \eta'(v)f'(v)\,\mathrm dv
+=\frac{u^2}{2}+\frac{u^3}{3},
+\label{eq:entropy-pair}
+\end{equation}
+because $q'(u)=u(1+u)=\eta'(u)f'(u)$. A weak solution is the entropy
+solution when
+\begin{equation}
+\partial_t\eta(u)+\partial_xq(u)\le0
+\label{eq:entropy}
+\end{equation}
+in the distributional sense for every convex entropy pair; the
+quadratic pair is the one evaluated in the project. The inequality is
+an admissibility criterion, not a numerical error estimate. The
+finite-volume reference uses the Godunov flux with MUSCL reconstruction
+and SSP-RK2; its entropy diagnostic is a check, not a proof.
+
+For the smooth initial wave $u_0=1+\frac12\sin(2\pi x)$,
+$u_0'(x)=\pi\cos(2\pi x)$ and $f'(u_0)=1+u_0=2+\frac12\sin(2\pi x)$.
+The first shock time is
+\begin{equation}
+t_s=-\frac{1}{\min_x(f''(u_0)u_0')}
+=-\frac{1}{\min_x u_0'(x)}
+=\frac1\pi\approx0.3183.
+\label{eq:ts}
+\end{equation}
+In the frame $\xi=x-2t$ the equation is
+$w_\tau+\partial_\xi(w^2/2)=0$ for $w=u-1$, with
+$w_0(\xi)=\frac12\sin(2\pi\xi)$, which is odd about $\xi=\frac12$
+(and also about $\xi=0$). The equation and the periodic data preserve
+that symmetry, so the downward shock forms at the symmetry point
+$\xi=\frac12$; in the original frame
+\begin{equation}
+x_s(t)=\frac12+2t,\qquad
+x_s(0.45)=1.4\bmod1=0.4.
+\label{eq:xs}
+\end{equation}
+At the onset time this gives $x_s(t_s)=0.5+2/\pi\approx1.1366\bmod1
+=0.1366$; the symmetry point is the shock location in the moving frame,
+not the point $x=0.5$ in the lab frame. This distinction matters when
+comparing the shock position at $t=0.45$ with the reference.
+
+The MUSCL/minmod reference reconstructs two face states,
+\begin{equation}
+U_{j+1/2}^-=U_j+\frac12\operatorname{minmod}
+ (U_j-U_{j-1},U_{j+1}-U_j),
+\label{eq:muscl-left}
+\end{equation}
+\begin{equation}
+U_{j+1/2}^+=U_{j+1}-\frac12\operatorname{minmod}
+ (U_{j+1}-U_j,U_{j+2}-U_{j+1}),
+\label{eq:muscl-right}
+\end{equation}
+with
+\begin{equation}
+\operatorname{minmod}(a,b)=
+\begin{cases}
+0,&ab\le0,\\
+\operatorname{sgn}(a)\min(|a|,|b|),&ab>0.
+\end{cases}
+\label{eq:minmod}
+\end{equation}
+Then $F_{j+1/2}=\mathcal F(U_{j+1/2}^-,U_{j+1/2}^+)$, and the
+second-order SSP-RK2 update is
+\begin{align}
+U^{(1)}&=U^n+\Delta tL(U^n),\label{eq:ssp1}\\
+U^{n+1}&=\frac12U^n+\frac12\bigl(U^{(1)}+\Delta tL(U^{(1)})\bigr),
+\label{eq:ssp2}
+\end{align}
+where $L$ is the same conservative flux difference. The reference
+uses mesh ratios 8 and 16 and averages fine cells back to the output
+grid; the CFL is $0.4$, not $0.5$, to leave a margin for the
+reconstruction and the Runge--Kutta stage.
+
+\subsection{Periodic MENO adaptation}
+\label{app:meno}
+
+Let $M=32$ and let
+\begin{equation}
+\phi_0(x)=1,\quad
+\phi_k^c(x)=\sqrt2\cos(2\pi kx),\quad
+\phi_k^s(x)=\sqrt2\sin(2\pi kx),
+\quad 1\le k\le M.
+\label{eq:fourier-basis}
+\end{equation}
+This is a real orthonormal basis of $L^2(0,1)$ for functions with
+Fourier content up to $M$; the factor $\sqrt2$ makes the basis
+orthonormal, and the absence of a duplicate endpoint keeps the periodic
+samples distinct. For a channel $c(x)$ sampled at $x_j=j/N$,
+\begin{equation}
+\widehat c_0=\frac1N\sum_{j=0}^{N-1}c(x_j),\qquad
+\widehat c_k^{\cos}=\frac{\sqrt2}{N}\sum_{j=0}^{N-1}
+c(x_j)\cos(2\pi kx_j),\qquad
+\widehat c_k^{\sin}=\frac{\sqrt2}{N}\sum_{j=0}^{N-1}
+c(x_j)\sin(2\pi kx_j).
+\label{eq:moments}
+\end{equation}
+The five channels are $1$, $u_0$, $a$, $\beta$ and the query time $t$.
+Thus one token is a five-vector
+\begin{equation}
+B_k=\bigl(\widehat c_0,\widehat c_k^{\cos},
+\widehat c_k^{\sin}\bigr)_{c\in\{1,u_0,a,\beta,t\}},
+\qquad k=0,\dots,M,
+\label{eq:token}
+\end{equation}
+which gives $2M+1=65$ tokens. The token for $k=0$ is a mean
+five-vector; the other tokens carry one cosine and one sine pair. This
+is the periodic replacement for the Legendre multi-wavelet encoding of
+the original MENO architecture~\cite{xu2026meno}.
+
+The global branch applies six Transformer encoder layers to the
+$65\times5$ token matrix, with width $256$, eight heads, feed-forward
+width $1024$ and GELU activations. Each query point $x$ has a local
+feature vector built from the periodic coordinates, linearly
+interpolated $u_0$, $a$, $\beta$ and $t$. The local branch is a
+six-layer MLP with width $256$; the global branch produces coefficients
+for a Fourier reconstruction that is injected into each local layer,
+together with its analytic spectral derivative. The readout has the
+form
+\begin{equation}
+g(x)=\sum_{k=0}^{M}\Bigl(a_k^{\cos}\phi_k^c(x)+a_k^{\sin}\phi_k^s(x)\Bigr),
+\qquad
+\ell(x)=\text{local MLP output},
+\label{eq:meno-readout}
+\end{equation}
+and the final prediction is
+\begin{equation}
+\widehat u(x,t)=u_0^{\mathrm{interp}}(x)+t\bigl(g(x)+\ell(x)\bigr).
+\label{eq:meno-prediction}
+\end{equation}
+The linear interpolation $u_0^{\mathrm{interp}}$ uses the periodic cell
+centers $x_j=j/N$ and wraps the last/first neighbor; it is not a
+high-order reconstruction. The identity at $t=0$ is exact for the
+interpolant, not for the continuous $u_0$. The network is trained by
+relative MSE on sampled space-time points, with no PDE residual, no
+mass penalty and no entropy constraint:
+\begin{equation}
+\mathcal L
+=\frac1{|\mathcal B|}\sum_{b\in\mathcal B}
+ \frac{\|\widehat u_b-u_b^{\mathrm{ref}}\|_2^2}
+      {\|u_b^{\mathrm{ref}}\|_2^2}.
+\label{eq:meno-loss}
+\end{equation}
+A trajectory is a full initial-condition/time pair; the split is by
+trajectory, not by point. The one random positive time per trajectory
+per epoch and the 256 spatial query points are training-sampling
+choices, not an assertion that the model is a pointwise positive-value
+solver. The reported network has $5{,}678{,}850$ parameters; the
+configuration, not the name ``MENO'', defines this team's adaptation.
+
+\subsection{Matched-accuracy cost accounting}
+\label{app:cost}
+
+For a uniform periodic grid with $N$ cells and $K$ full steps, one
+explicit update evaluates $N$ cell updates; the work proxy is
+\begin{equation}
+W=N K.
+\label{eq:work}
+\end{equation}
+The coarse/refined sequence for the matched-accuracy test uses
+$N=32,64,128,256,512,1024$ and $C=0.5$ at $T=0.25$. For a target
+absolute $L^2$ error $0.008$, upwind first crosses the target at
+$N=1024$ and Lax--Wendroff at $N=128$; the corresponding
+$W$ values are $524{,}288$ and $8{,}192$ cell updates. Wall-clock times
+are reported with the median and a fixed host because they include
+Python overhead and memory traffic; they are not a universal
+implementation ratio. The portable comparison is the error--$W$ pair
+at the same target and final time. A smaller amplification factor or a
+larger scheme order alone does not specify the cost, just as a small
+$L^2$ error at one grid does not specify the $L^\infty$ behavior at a
+jump.

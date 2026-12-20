@@ -4,7 +4,7 @@
 \usepackage[a4paper,margin=2cm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,graphicx,hyperref}
 \usepackage{array,xurl}
-\hypersetup{hidelinks,pdftitle={A Verified Numerical Study of Periodic Advection},pdfauthor={Team Q}}
+\hypersetup{hidelinks,pdftitle={A Verified Numerical Study of Periodic Advection: Stability, Waveform Fidelity and Neural Operator Learning},pdfauthor={Team Q}}
 \setlength{\emergencystretch}{2em}
 \setcounter{tocdepth}{2}
 \graphicspath{{figures/}}
@@ -71,11 +71,14 @@ This study investigates constant-speed periodic advection using the upwind and L
 \bibliography{refs}
 \clearpage
 \appendix
-% Appendix contents to be supplied and verified by the team after the body is agreed.
-\section{Individual Contribution Statements}
+% Supplied statements: Han Liu, Jiasheng Xu, Meichen Ding.
+% Tianrui Ji and Jingyan Wei have not yet supplied theirs.
+\section{Individual Contribution Statements}\label{app:ics}
 \input{ICS/ICS_HanLiu_body}
+\input{ICS/ICS_JiashengXu_body}
+\input{ICS/ICS_MeichenDing_body}
 
-\section{AI Transparency Log}
+\section{AI Transparency Log}\label{app:ai}
 
 This appendix documents the team's use of generative artificial
 intelligence throughout the project. It records the tools used,
@@ -89,7 +92,7 @@ AI-generated outputs and the team's final academic work.
 It is intended as a record of the team's review and verification
 process rather than a count of prompts or interactions.
 
-\subsection{A1. AI Tools Used}
+\subsection{AI Tools Used}\label{app:ai-tools}
 
 The team used generative-AI tools as supplementary assistants
 during the project. Their roles included research discussion,
@@ -100,7 +103,7 @@ below.
 
 \begin{center}
 \small
-\begin{tabular}{|p{3.0cm}|p{3.2cm}|p{7.2cm}|}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{8.2cm}|}
 \hline
 \textbf{AI Tool} &
 \textbf{Version / Period} &
@@ -148,12 +151,11 @@ autocomplete and general presentation improvements. \\
 \end{center}
 
 \noindent
-The table records the categories of tools used by the team.
-Only tools actually used during this project are included
-in the final submission. Specific model versions and dates
-should be added where available.
+The table records the tool families reported by the team; it does not
+claim that every member used every tool. The individual declarations in
+Appendix~\ref{app:ics} identify the work each member can defend.
 
-\subsection{A2. AI-Assisted Work and Claim Audits}
+\subsection{AI-Assisted Work and Claim Audits}\label{app:ai-audits}
 
 AI assistance extended beyond routine proofreading and
 included preliminary drafting, technical discussion and
@@ -195,14 +197,25 @@ These risks were treated as reasons for further review rather
 than as evidence that an AI-generated statement was necessarily
 incorrect. Any material incorporated into the final report
 remained subject to the verification procedures described
-in Section A3.
+in Section~\ref{app:ai-review}.
 
-\subsection{A3. Human Verification and Final Decisions}
+\subsection{Human Verification and Final Decisions}\label{app:ai-review}
 
 The team applied human review and independent checking before
 incorporating AI-assisted material into the final report.
 The main verification procedures and corresponding decisions
 are summarised below.
+
+Three concrete claim audits are recorded in Table~\ref{tab:audit} in
+Section~\ref{sec:reproducibility}. They concern (i) stability versus
+waveform fidelity for the Core schemes, (ii) the scope of the
+Lax--Wendroff second-order claim under coupled versus isolated
+refinement, and (iii) the scope of the MENO generalisation claim. Each
+entry records the claim and its assumptions, the risk or possible
+overclaim, the independent falsifier and evidence, and the final
+decision with its remaining limitation. These are claim-specific
+audits; the procedures below describe the general review applied
+across the project.
 
 \begin{itemize}
     \item \textbf{Technical and mathematical review:}
@@ -244,7 +257,7 @@ The final report therefore represents the result of human
 selection, revision and verification rather than an
 unreviewed compilation of AI-generated material.
 
-\subsection{A4. Intellectual Ownership and Responsibility}
+\subsection{Intellectual Ownership and Responsibility}\label{app:ai-ownership}
 
 The project's research decisions, final academic arguments,
 interpretations and conclusions remain the responsibility
@@ -268,5 +281,6 @@ The team accepts collective responsibility for the
 accuracy, consistency, academic integrity and final
 submission of this report.
 
-\section{Additional Derivations and Results}
+\section{Additional Derivations and Results}\label{app:derivations}
+\input{derivations_appendix}
 \end{document}

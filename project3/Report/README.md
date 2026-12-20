@@ -13,7 +13,7 @@ Alternatively use:
     pdflatex -interaction=nonstopmode -halt-on-error Method.tex
     pdflatex -interaction=nonstopmode -halt-on-error Method.tex
 
-The supplied source uses the instructor's 11pt article and A4 2 cm margins, with the template's seven main sections. No optional Python generation is needed to compile the manuscript: all figure PDFs and tables are included. All three appendix headings are intentionally empty at the team's request. Complete the labelled ICS for all five members, the team AI Transparency Log, and any chosen additional results before submission.
+The supplied source uses the instructor's 11pt article and A4 2 cm margins, with the template's seven main sections. No optional Python generation is needed to compile the manuscript: all figure PDFs and tables are included. Appendix A contains the supplied individual contribution statements of Han Liu, Jiasheng Xu and Meichen Ding; the statements for Tianrui Ji and Jingyan Wei still need to be supplied by those members before a full-team submission. Appendix B is the team AI Transparency Log, and Appendix C contains additional derivations for the method section. The current source compiles to 32 pages with `latexmk -pdf Method.tex`.
 
 ## Source structure
 
@@ -25,6 +25,8 @@ The supplied source uses the instructor's 11pt article and A4 2 cm margins, with
 - support/: source CSV copies and post-processing script plus derived CSVs, with no additional simulation/training claim.
 - tables/core_final.tex, meno.tex and paper_baselines.tex: original algorithm tables.
 - refs.bib: references.
+- derivations_appendix.tex: additional Core, Deep and Open derivations used in the method section, including modified equations, Fourier symbols, the characteristic map and the Godunov/entropy details.
+- ICS/: individual contribution statements supplied by Han Liu, Jiasheng Xu and Meichen Ding. The Meichen Ding statement records her theory, derivation and verification-design contribution; Tianrui Ji's and Jingyan Wei's statements remain to be added.
 
 ## Optional regeneration of the report-only diagnostics
 
