@@ -1,0 +1,50 @@
+\begin{formbox}
+\textbf{Name:} Jiasheng Xu \hfill \textbf{Student ID:} 2251640\\
+\textbf{Role:} Testing and Validation.
+
+\textbf{1. My specific contributions to this project:}
+\begin{enumerate}[leftmargin=2em,itemsep=0.25em,topsep=0.15em]
+    \item I wrote independent cell-average checks in \path{project3/test/}.
+    I used exact periodic shifts for Core, RK4 characteristic backtracking for
+    Deep, and a Burgers entropy reference for Open. I set error norms and
+    tolerances and tested the CFL boundary with the Nyquist mode. It stayed
+    bounded at \(C=0.99\) and \(C=1\) and grew at \(C=1.01\).
+
+    \item I ran separate space and time refinements and compared the cost of
+    reaching the same \(L^2\) error target. At \(C=0.5\), the first grids in
+    the doubling search to reach \(L^2\leq 0.008\) used 128 cells for
+    Lax--Wendroff and 1,024 cells for upwind.
+
+    \item All 18 unit tests passed in my rerun. I matched eight numerical
+    CSVs within tolerance and regenerated all nine figures. I ran a
+    three-seed MENO CPU smoke test and recomputed held-out errors and mass
+    drift from the predictions. I documented the results and two defects
+    involving descending output times and NaN inputs in
+    \path{project3/test/VALIDATION_RUN_2026-12-02.md} (commit \texttt{ba8b083}).
+\end{enumerate}
+
+\textbf{2. The hardest conceptual obstacle I encountered:} The main challenge
+was isolating time error because comparison with the continuum solution
+also measures spatial error. At fixed \(N=64\), I compared the numerical
+solution with the exact-in-time solution of the same discrete spatial
+operator. This gave a temporal order of \(1.001\) for Lax--Wendroff.
+The coupled smooth refinement at fixed Courant number gave an order of
+\(1.999\).
+
+\textbf{3. One piece of AI-generated output my team used, and what I changed:}
+I used Codex to draft and run the independent validation scripts. I asked
+for the Project 2 layout with runnable checks and a dated validation record.
+The revised checks compared the team's solver output with independently
+computed references and recorded the measured discrepancies. I also had the
+record identify which MENO results came from fresh CPU execution and which
+were checked against archived data.
+
+\textbf{4. One thing I still do not fully understand:} I would like to derive
+a mesh-dependent bound for the Godunov \(L^1\) error after shock formation
+and understand how numerical smearing near the moving shock affects that
+bound.
+
+\vfill
+\textbf{Signature:} \underline{\hspace{4.5cm}} \hfill
+\textbf{Date:} \underline{\hspace{2.5cm}}
+\end{formbox}
