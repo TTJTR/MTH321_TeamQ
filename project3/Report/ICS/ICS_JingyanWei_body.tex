@@ -1,0 +1,116 @@
+% DRAFT for Jingyan Wei (2361411) — Project 3 Individual Contribution Statement.
+% Prepared by analogy with his Project 2 role (mathematical theory:
+% variational formulation and FDM/FEM comparison) and the Project 3 role
+% "Numerical scheme comparison and convergence analysis".
+% The claims are drafted from the committed Project 3 convergence, fidelity
+% and cost tables. They are NOT confirmed attributions until Jingyan checks
+% every item and signs. This file is standalone and is NOT included in
+% project3/Report/Method.tex; do not add it to the report before he confirms.
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage{xcolor}
+\usepackage{mdframed}
+\usepackage{microtype}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\definecolor{formbg}{RGB}{250,250,245}
+\definecolor{formframe}{RGB}{180,170,140}
+\newmdenv[backgroundcolor=formbg,linecolor=formframe,linewidth=0.8pt,
+roundcorner=3pt,innermargin=5pt,outermargin=5pt,innertopmargin=6pt,
+innerbottommargin=6pt]{formbox}
+
+\begin{document}
+
+\begin{center}
+    {\Large\bfseries Individual Contribution Statement --- Project 3}\\[0.2em]
+    {\small\itshape Draft for verification and signature by Jingyan Wei}
+\end{center}
+
+\begin{formbox}
+\textbf{Name:} Jingyan Wei \hfill \textbf{Student ID:} 2361411\\
+\textbf{Role:} Numerical scheme comparison and convergence analysis.\\[0.4em]
+
+\textbf{1. My specific contributions to this project:}
+\begin{enumerate}[leftmargin=1.5em,itemsep=0.28em,topsep=0.15em]
+    \item I analysed the controlled comparison of the two Core schemes
+    under the same periodic setup. On the smooth periodic profile with
+    $C=0.5$, $T=0.25$ and the five coupled grids $N=100$ to $1600$, the
+    final-pair $L^2$ orders are $0.97$ for upwind and $2.00$ for
+    Lax--Wendroff. On the square pulse, the corresponding $L^1$ orders fall
+    to $0.47$ and $0.57$. I verified that this contrast is not an artefact
+    of using only the last pair: the all-grid fitted slopes are
+    $0.915\pm0.017$ and $1.991\pm0.004$ on the smooth profile, and
+    $0.453\pm0.005$ and $0.550\pm0.006$ on the pulse. In particular, the
+    upwind smooth fit is still pre-asymptotic. I therefore compared the
+    schemes separately on smooth and discontinuous data, rather than
+    extending the smooth second-order advantage across a jump.
+
+    \item I compared the spatial and temporal refinement studies so that a
+    coupled experiment was not read as a statement about one discretisation
+    alone. In the fixed-$C=1/64$ spatial test ($N=64$ to $512$), the
+    last-pair $L^2$ orders are $0.938$ (upwind) and $1.999$ (Lax--Wendroff).
+    Holding $N=64$ fixed and halving $\Delta t$ from $128$ to $4096$ steps
+    gives last-pair temporal slopes $1.002$ and $1.001$ (all-grid fits
+    $1.012\pm0.003$ and $1.033\pm0.012$). The Lax--Wendroff temporal
+    value is about one, not two; I compared it with the coupled smooth value
+    $2.00$ and explained the difference by which error is being isolated,
+    rather than treating it as a contradiction. This led me to report the
+    norm, refinement protocol and both fitted and last-pair slopes together.
+
+    \item I used the pulse diagnostics rather than mass alone to compare
+    waveform quality. At $N=1600$, both schemes conserve mass to round-off,
+    but upwind stays within $[0,1]$ with $\mathrm{TV}=2$ and a falling-front
+    threshold width of $0.023125$ (37 cells), whereas Lax--Wendroff has
+    $\mathrm{TV}=4.180$, overshoots and undershoots by about $0.237$, and
+    narrows the front to $0.0100$ (16 cells). I therefore did not treat a
+    smaller $L^1$ error or a narrower front as sufficient evidence of a
+    better discontinuity solution. At the common absolute target $L^2\le
+    0.008$, Lax--Wendroff needs $N=128$ and $8{,}192$ cell updates while
+    upwind needs $N=1024$ and $524{,}288$ updates; the recorded median times
+    are $1.81$ ms and $7.64$ ms. I report these as measured costs on the
+    verification host, not a hardware-independent ratio. The solver code
+    and independent validation runs were team artefacts; my contribution
+    was the cross-scheme comparison and its interpretation.
+\end{enumerate}
+
+\textbf{2. The hardest conceptual obstacle I encountered:} convergence
+order is not a single property of a scheme. The same Lax--Wendroff
+scheme is second order in the smooth coupled test, about first order
+in a fixed-grid time refinement, and only about $0.57$ in the pulse $L^1$
+measure. I initially looked for one number that would hold across the
+table; the resolution was to identify what is held fixed in each experiment
+and whether the error norm is applied to smooth data or to a discontinuity.
+The low pulse rate is a property of the discontinuous initial data, not
+evidence that a correct second-order implementation became first order
+everywhere. This changed how I present comparisons: I attach the protocol
+and the norm to every quoted order and avoid ranking schemes by one error
+number alone.
+
+\textbf{3. AI-assisted step and what I checked:} The convergence orders,
+diagnostics and costs quoted above are taken from the committed
+CSV-derived tables, not from an AI chat transcript. AI-assisted work on the
+project is recorded in the team AI Transparency Log. This statement was
+prepared as a draft from my role description and those tables with AI
+assistance; I checked each item against the tables and revised the wording
+before signing it.
+
+\textbf{4. One thing I still do not fully understand:} how to decide in
+advance which refinement range is already asymptotic for a given profile
+and norm. The smooth upwind fit changes from $0.915$ over all five grids to
+$0.973$ on the last pair, while the pulse order is far from either. I can
+report the observed order and state that it is pre-asymptotic, but I would
+like a practical criterion for choosing the grids and the error norm
+before looking at the fit, especially when the answer is meant to guide a
+cost comparison.
+
+\vspace{1mm}
+\textbf{Signature:} \underline{\hspace{4.5cm}} \hfill
+\textbf{Date:} \underline{\hspace{2.5cm}}
+\end{formbox}
+
+\end{document}
