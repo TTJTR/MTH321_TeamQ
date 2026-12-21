@@ -1,0 +1,69 @@
+\begin{formbox}
+\noindent\textbf{Name} Tianrui Ji \hfill \textbf{Student ID} 2361367\\
+\textbf{Role} Project Manager and Algorithm Implementation Lead
+
+\medskip
+\noindent\textbf{1. My specific contributions to this project}
+\begin{enumerate}[leftmargin=2em,itemsep=0.35em,topsep=0.2em]
+    \item I coordinated the project and led the implementation of the numerical
+    solvers with help from Codex. For Core, I used periodic indexing and cell
+    averages for both upwind and Lax--Wendroff so that the schemes started
+    from the same data. For Deep, I used the velocity at each cell face to
+    compute the upwind flux. For Open, I used the Godunov flux for Burgers'
+    equation. I prepared the figures and the algorithm section for the team
+    report in \path{project3/algorithm_section/}
+    (\href{https://github.com/TTJTR/MTH321_TeamQ/commit/be5ec5497cf3a5b0b98d44f286f18c0a845444ba}{\texttt{be5ec54}}).
+
+    \item I coordinated the adaptation of MENO to one-dimensional periodic
+    fields and organised the GPU runs on our HPC cluster. We trained one
+    model jointly on Core, Deep and Open and a separate model on PDEBench
+    1D advection. For PDEBench, I split the data by trajectory so that
+    snapshots from a test case could never appear in training. I used
+    the same split for all three seeds, as recorded in
+    \mbox{\path{advection_meno/configs/}}.
+
+    \item I organised the baseline experiments and archived the results.
+    We compared MENO with periodic MFE-MIONet on the joint task and with
+    FNO-1D and Fourier shift on PDEBench. To reproduce our tables, I published
+    \mbox{\path{paper_baseline_tables.py}}. It checks that the runs used
+    matching data and seeds, then verifies the mean and sample standard deviation
+    (\href{https://github.com/TTJTR/MTH321_TeamQ/commit/c4d2fea3451b5166e64e6ba61cb58e9fb04ea508}{\texttt{c4d2fea}}).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{2. The hardest conceptual obstacle I encountered}\par
+\noindent
+I found it hard to reconcile two results for variable-speed transport.
+On 200 smooth Deep trajectories, MENO predicted the field at \(t=1\)
+directly from the initial condition with a mean relative \(L^2\) error of
+\(0.95\%\). In a separate test on three of those trajectories, the error
+reached \(76.05\%\) at \(t=2\). I had to think about what the model sees
+at each step. In \path{evaluate_rollout}, only the first of 20 steps starts
+from the true initial field. Each subsequent step takes the previous
+prediction as input, so an early error can affect every later prediction.
+The tests also differed in duration
+and sample size, so I could not attribute the entire gap to error accumulation.
+
+\medskip
+\noindent\textbf{3. One piece of AI-generated output my team used, and what I changed}\par
+\noindent
+The comparison Codex helped draft quoted the FNO score from the PDEBench
+paper. I wanted to know how FNO would perform on the same initial conditions
+as our model. I requested an FNO-1D run on our split and added a Fourier
+shift using the known speed \(a=0.4\). We evaluated all three methods on
+the same 1,000 test trajectories. At \(t=2\), the mean relative \(L^2\)
+errors were \(5.07\%\) for MENO, \(5.19\%\) for FNO-1D and \(0.346\%\) for
+Fourier shift. I described the learned models as close in accuracy and
+identified Fourier shift as the most accurate method for this fixed-speed test.
+
+\medskip
+\noindent\textbf{4. One thing I still do not fully understand}\par
+\noindent
+I still do not know how to bound the error after 20 predictions from the
+error of a single step. If I enforced mass conservation at every step,
+how much could the predicted profile still drift in position or change shape?
+
+\bigskip
+\noindent\textbf{Signature} \underline{\hspace{4.5cm}} \hfill
+\textbf{Date} \underline{\hspace{2.5cm}}
+\end{formbox}
