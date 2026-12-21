@@ -6,7 +6,6 @@ open uses conservative MUSCL/minmod Godunov flux with SSP-RK2.
 """
 from __future__ import annotations
 
-import math
 import numpy as np
 
 
@@ -76,19 +75,40 @@ def minmod(a, b):
     return np.where(a * b > 0, np.sign(a) * np.minimum(np.abs(a), np.abs(b)), 0.)
 
 
-def _rhs(u, beta, dx, second_order):
+def periodic_shift(values, offset):
+    """Return values[j - offset] with indices taken modulo the grid size."""
+    return np.roll(values, offset)
+
+
+def flux_difference(right_flux, shift=periodic_shift):
+    """Outgoing minus incoming flux, indexed by the cell on the left of a face."""
+    return right_flux - shift(right_flux, 1)
+
+
+def _output_times(times, cfl):
+    if not np.isfinite(cfl) or cfl <= 0:
+        raise ValueError("CFL must be finite and positive")
+    times = np.asarray(list(times), dtype=np.float64)
+    if (times.ndim != 1 or not times.size or not np.isfinite(times).all()
+            or times[0] < 0 or np.any(np.diff(times) < 0)):
+        raise ValueError("times must be finite, nonnegative and nondecreasing")
+    return times
+
+
+def _rhs(u, beta, dx, second_order, shift):
     if second_order:
-        slope = minmod(u - np.roll(u, 1), np.roll(u, -1) - u)
+        slope = minmod(u - shift(u, 1), shift(u, -1) - u)
         left = u + 0.5 * slope
-        right = np.roll(u - 0.5 * slope, -1)
+        right = shift(u - 0.5 * slope, -1)
     else:
-        left, right = u, np.roll(u, -1)
+        left, right = u, shift(u, -1)
     edge_flux = godunov_flux(left, right, beta)
-    return -(edge_flux - np.roll(edge_flux, 1)) / dx
+    return -flux_difference(edge_flux, shift) / dx
 
 
 def burgers_reference(spec: dict, grid: int, times, factor: int = 4,
-                      cfl: float = 0.4, second_order: bool = True):
+                      cfl: float = 0.4, second_order: bool = True, *,
+                      shift=periodic_shift):
     """SSP-RK2/minmod on a fine mesh, conservatively restricted to target cells.
 
     Fine centres are offset so each coarse cell is exactly a union of factor
@@ -101,14 +121,12 @@ def burgers_reference(spec: dict, grid: int, times, factor: int = 4,
     edges = -0.5 / grid + np.arange(count + 1) / count
     u = np.diff(primitive(edges, spec)) * count
     current, result = 0., []
-    for output_time in times:
-        if output_time < current - 1e-12:
-            raise ValueError("times must be sorted and nonnegative")
+    for output_time in _output_times(times, cfl):
         while current < output_time - 1e-13:
             max_speed = np.max(np.abs(1 + beta * u))
             dt = min(cfl * dx / max(max_speed, 1e-12), output_time - current)
-            first = u + dt * _rhs(u, beta, dx, second_order)
-            u = (0.5 * u + 0.5 * (first + dt * _rhs(first, beta, dx, second_order))
+            first = u + dt * _rhs(u, beta, dx, second_order, shift)
+            u = (0.5 * u + 0.5 * (first + dt * _rhs(first, beta, dx, second_order, shift))
                  if second_order else first)
             current += dt
         result.append(u.reshape(grid, factor).mean(axis=1))
@@ -121,42 +139,44 @@ def reference(spec: dict, grid: int, times, settings: dict):
     return characteristic_reference(spec, grid, times, settings["reference_map_grid"])
 
 
-def core_step(u, courant: float, method: str):
+def core_step(u, courant: float, method: str, *, shift=periodic_shift):
     """Advance a periodic cell-average field by one signed Courant step."""
     if method == "upwind":
-        upstream = np.roll(u, 1 if courant >= 0 else -1)
+        upstream = shift(u, 1 if courant >= 0 else -1)
         return u - abs(courant) * (u - upstream)
     if method == "lax_wendroff":
-        before, after = np.roll(u, 1), np.roll(u, -1)
+        before, after = shift(u, 1), shift(u, -1)
         return u - 0.5 * courant * (after - before) + 0.5 * courant**2 * (after - 2*u + before)
     raise ValueError(method)
 
 
-def core_baseline(spec: dict, grid: int, times, method: str, cfl: float = 0.5):
+def core_baseline(spec: dict, grid: int, times, method: str, cfl: float = 0.5, *, shift=periodic_shift):
     """Original required upwind / Lax-Wendroff, with a justified shortened final step."""
     if method not in ("upwind", "lax_wendroff"):
         raise ValueError(method)
     u, current, result = cell_averages(spec, grid), 0., []
     speed = spec["speed"]
-    for output_time in times:
+    for output_time in _output_times(times, cfl):
         while current < output_time - 1e-13:
             dt = min(cfl / (grid * max(abs(speed), 1e-12)), output_time - current)
-            u = core_step(u, speed * dt * grid, method)
+            u = core_step(u, speed * dt * grid, method, shift=shift)
             current += dt
         result.append(u.copy())
     return np.stack(result)
 
 
-def deep_baseline(spec: dict, grid: int, times, cfl: float = 0.5):
+def deep_baseline(spec: dict, grid: int, times, cfl: float = 0.5, *, shift=periodic_shift):
     """Conservative first-order upwind using a at cell faces (positive a)."""
     u, current, result = cell_averages(spec, grid), 0., []
     faces = (np.arange(grid) + 0.5) / grid
     a = velocity(faces, spec)
-    for output_time in times:
+    if not np.isfinite(a).all() or np.any(a <= 0):
+        raise ValueError("deep upwind requires positive finite face speeds")
+    for output_time in _output_times(times, cfl):
         while current < output_time - 1e-13:
             dt = min(cfl / (grid * a.max()), output_time - current)
             edge_flux = a * u
-            u -= dt * grid * (edge_flux - np.roll(edge_flux, 1))
+            u -= dt * grid * flux_difference(edge_flux, shift)
             current += dt
         result.append(u.copy())
     return np.stack(result)

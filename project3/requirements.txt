@@ -1,0 +1,5 @@
+# From project3/ with Python 3.10. The editable package declares the supported ranges.
+numpy==2.2.6
+matplotlib==3.10.3
+torch==2.7.1
+-e ./advection_meno

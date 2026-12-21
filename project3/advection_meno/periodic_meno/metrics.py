@@ -8,7 +8,8 @@ import numpy as np
 
 def metrics(prediction, target, initial, *, core: bool = False) -> dict:
     p, y, u0 = (np.asarray(a, dtype=np.float64) for a in (prediction, target, initial))
-    if p.shape != y.shape or p.ndim != 1 or not np.isfinite(p).all():
+    if (p.ndim != 1 or not p.size or p.shape != y.shape or p.shape != u0.shape
+            or not all(np.isfinite(x).all() for x in (p, y, u0))):
         raise ValueError("metrics require matching finite one-dimensional arrays")
     error = p-y
     tv_p = np.abs(np.roll(p, -1)-p).sum()

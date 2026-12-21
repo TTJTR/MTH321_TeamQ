@@ -1,40 +1,64 @@
-# MTH321 Team Q – Project 3 report (revised)
+# Team Q · Report sources and figure index
 
-## Build the report
+The private submission includes the signed report, the five individual
+contribution statements (ICS), signatures and the team AI Transparency Log.
+The public repository contains working sources and reproducibility materials.
+Use the private package for the complete signed submission. Keep signature
+images and the signed PDF private.
 
-Open **Method.tex** as the main document in Overleaf, or from this folder run:
+## Figure index
 
-    latexmk -pdf Method.tex
+The report numbers follow the order of appearance. The filenames retain the
+original algorithm numbering to preserve the LaTeX references.
 
-Alternatively use:
+| Report figure | File in `figures/` | Evidence |
+| --- | --- | --- |
+| 1 | `fig01_core_profiles.pdf` | Smooth and square profiles against exact transport |
+| 2 | `fig02_core_refinement.pdf` | Coupled refinement and error norms |
+| 3 | `fig03_stability_and_separation.pdf` | Fourier stability and separated errors |
+| 4 | `fig04_extensions.pdf` | Variable-speed and nonlinear transport |
+| 5 | `fig05_meno.pdf` | Joint MENO and PDEBench results |
+| 6 | `fig11_fitted_refinement.pdf` | Fitted error slopes |
+| 7 | `fig06_core_diagnostics.pdf` | Phase, amplitude, total variation and overshoot |
+| 8 | `fig07_pulse_history.pdf` | Pulse propagation and signed error |
+| 9 | `fig10_core_mass_drift.pdf` | Mass drift across snapshots |
+| 10 | `fig08_reference_checks.pdf` | Reference refinement and shock location |
+| 11 | `fig09_meno_rollout.pdf` | Recursive prediction error and mass drift |
 
-    pdflatex -interaction=nonstopmode -halt-on-error Method.tex
-    bibtex Method
-    pdflatex -interaction=nonstopmode -halt-on-error Method.tex
-    pdflatex -interaction=nonstopmode -halt-on-error Method.tex
+## Rebuild the evidence
 
-The supplied source uses the instructor's 11pt article and A4 2 cm margins, with the template's seven main sections. No optional Python generation is needed to compile the manuscript: all figure PDFs and tables are included. All three appendix headings are intentionally empty at the team's request. Complete the labelled ICS for all five members, the team AI Transparency Log, and any chosen additional results before submission.
+From the parent `project3/` directory, run `python code/run_all.py` after
+[setup](../README.md#quick-start). This refreshes all figure PDFs, the four
+table files and the support CSVs. The numerical driver supplies
+`core_errors.csv` and `core_pulse_history.csv`. The independent refinement
+script supplies `separated_core.csv` and `matched_accuracy.csv`. The latter
+includes new wall-clock measurements. The original timings remain in
+[the historical test results](../test/results/).
 
-## Source structure
+For a quick redraw, `python code/run_all.py --report-only` uses those bundled
+snapshots. It updates figures 6 and 9, `tables/fitted_orders.tex` and the
+derived `support/fitted_orders.csv` and `support/mass_drift.csv`. The fitting
+script uses log–log least squares. The numerical solvers do not run in this mode.
 
-- Method.tex: report title, member information, abstract, prescribed section structure, bibliography and appendix headings.
-- model_section.tex, algorithm_context.tex, analysis_support.tex, verification_design.tex, results_section.tex, interpretation.tex, reproducibility.tex, conclusion.tex: report sections.
-- algorithm_section.tex: original Team Q algorithm text, copied without edits from project3/algorithm_section/algorithm_section.tex at repository snapshot c4d2fea3451b5166e64e6ba61cb58e9fb04ea508. SHA256: e7ec433fe19fdac5bb6c46f1f96075874dd4906215555a834ae80217f0f57c52. The outer group in Method.tex adjusts only heading nesting to retain the course template's section 2; original figures, captions, text and tables remain unchanged.
-- figures/fig01 through fig09: repository's original PDF figures. Figures 6–9 from the repository's supplementary figures are used in the Results section of this draft, not the deferred appendices.
-- figures/fig10_core_mass_drift.pdf, figures/fig11_fitted_refinement.pdf and tables/fitted_orders.tex: report-only post-processing of existing CSVs.
-- support/: source CSV copies and post-processing script plus derived CSVs, with no additional simulation/training claim.
-- tables/core_final.tex, meno.tex and paper_baselines.tex: original algorithm tables.
-- refs.bib: references.
+## Build a reading copy
 
-## Optional regeneration of the report-only diagnostics
+The private package includes all figure PDFs and table inputs. From this
+`Report/` directory, open `Method.tex` as the main file in Overleaf or run
 
-From the report folder:
+```bash
+latexmk -pdf Method.tex
+```
 
-    python -m pip install numpy matplotlib
-    python support/report_diagnostics.py
+If latexmk is unavailable, run pdflatex, BibTeX, then pdflatex twice.
 
-The report script regenerates both extra figures, slope table and derived CSVs from the bundled original data snapshots. The data were taken from the project3/algorithm_section/results/ folder (core_errors.csv, core_pulse_history.csv) and project3/test/results/ folder (separated_core.csv, matched_accuracy.csv). It is not a full solver rerun. For complete numerical and model workflows follow the exact commands in Section 6 and the upstream READMEs.
+```bash
+pdflatex -interaction=nonstopmode -halt-on-error Method.tex
+bibtex Method
+pdflatex -interaction=nonstopmode -halt-on-error Method.tex
+pdflatex -interaction=nonstopmode -halt-on-error Method.tex
+```
 
-Repository: https://github.com/TTJTR/MTH321_TeamQ/tree/main/project3
-
-This package is the **editable report**, not the separate executable code or presentation required for the full course submission. GPU evidence is explicitly described as archived; the report does not claim new formal GPU runs.
+The resulting `Method.pdf` is a local build. Keep the separately named
+signed report as the submission copy. See the [algorithm guide](../algorithm_section/README.md)
+for the standalone article and the [test guide](../test/README.md) for
+the checks added after the validation record.
